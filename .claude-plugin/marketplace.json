@@ -1,0 +1,24 @@
+{
+  "name": "hermes-enabler",
+  "description": "Agent skills for building, signing, installing, troubleshooting, and contributing to HermesEnabler",
+  "owner": {
+    "name": "Jinwoo Kim",
+    "url": "https://github.com/pookjw"
+  },
+  "plugins": [
+    {
+      "name": "hermes-enabler",
+      "displayName": "HermesEnabler",
+      "source": "./plugins/hermes-enabler",
+      "description": "Skills for building, signing, installing, troubleshooting, and contributing to HermesEnabler 2.",
+      "category": "development",
+      "keywords": [
+        "hermes-enabler",
+        "watchos",
+        "apple-watch",
+        "sideload",
+        "xcode"
+      ]
+    }
+  ]
+}
