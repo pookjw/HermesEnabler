@@ -1,0 +1,20 @@
+{
+  "name": "hermes-enabler",
+  "version": "1.0.0",
+  "description": "Skills for building, signing, installing, troubleshooting, and contributing to HermesEnabler 2 on Apple Watch.",
+  "author": {
+    "name": "Jinwoo Kim",
+    "url": "https://github.com/pookjw"
+  },
+  "homepage": "https://github.com/pookjw/HermesEnabler",
+  "repository": "https://github.com/pookjw/HermesEnabler",
+  "license": "MIT",
+  "keywords": [
+    "hermes-enabler",
+    "watchos",
+    "apple-watch",
+    "sideload",
+    "xcode",
+    "mobilegestalt"
+  ]
+}

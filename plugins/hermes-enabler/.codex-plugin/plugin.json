@@ -1,0 +1,42 @@
+{
+  "name": "hermes-enabler",
+  "version": "1.0.0",
+  "description": "Skills for building, signing, installing, troubleshooting, and contributing to HermesEnabler 2 on Apple Watch.",
+  "author": {
+    "name": "Jinwoo Kim",
+    "url": "https://github.com/pookjw"
+  },
+  "homepage": "https://github.com/pookjw/HermesEnabler",
+  "repository": "https://github.com/pookjw/HermesEnabler",
+  "license": "MIT",
+  "keywords": [
+    "hermes-enabler",
+    "watchos",
+    "apple-watch",
+    "sideload",
+    "xcode",
+    "mobilegestalt"
+  ],
+  "skills": [
+    "./skills/build-hermes-enabler",
+    "./skills/sign-and-install-hermes-enabler",
+    "./skills/troubleshoot-hermes-enabler",
+    "./skills/contribute-hermes-enabler"
+  ],
+  "interface": {
+    "displayName": "HermesEnabler",
+    "shortDescription": "Build, sign, install, and contribute to HermesEnabler",
+    "longDescription": "Agent skills grounded in the HermesEnabler 2 repository: build the Watch app with Xcode or scripts/create_ipa.sh, sign and install via Sideloadly or WatchBridge, troubleshoot Developer Mode and Watch-app stripping issues, and contribute against Research notes and project layout. No MCP server.",
+    "developerName": "Jinwoo Kim",
+    "category": "Developer Tools",
+    "websiteURL": "https://github.com/pookjw/HermesEnabler",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "defaultPrompt": [
+      "Build HermesEnabler for my paired Apple Watch.",
+      "Help me sign and install the HermesEnabler IPA with Sideloadly.",
+      "The Watch app did not appear after install — troubleshoot.",
+      "I want to contribute a watchOS support change; where do I start?"
+    ]
+  }
+}
