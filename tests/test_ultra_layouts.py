@@ -114,9 +114,23 @@ assert defaults["24S5091f"]["MaxDeviceBrand"] == 2
 assert defaults["24S5091f"]["HermesEnabledDeviceBrand"] == 1
 assert defaults["24S5091f"]["UltraEnabledScreenClass"] == 29
 assert defaults["24S5091f"]["UltraScreenClassOptions"] == [29, 38]
+assert offsets["24S116"]["CacheUUID"] == "32B4CA84-FBDA-496C-9B79-2101D597158B"
+assert offsets["24S116"]["CacheDataLength"] == 0x1950
+assert offsets["24S116"]["DeviceBrandOffset"] == 0x348
+assert offsets["24S116"]["DeviceBrandPresentOffset"] == 0x16e9
+assert offsets["24S116"]["ScreenClassOffset"] == 0xeb0
+assert offsets["24S116"]["ScreenClassPresentOffset"] == 0x1856
+assert offsets["24S116"]["PresenceBase"] == 0x1680
+assert not offsets["24S116"]["RecoveryVerified"]
+assert offsets["24S116"]["Indexes"] == offsets["24S118"]["Indexes"]
+assert offsets["24S116"]["AdditionalIndexes"] == offsets["24S118"]["AdditionalIndexes"]
+assert defaults["24S116"]["MaxDeviceBrand"] == 2
+assert defaults["24S116"]["HermesEnabledDeviceBrand"] == 1
+assert defaults["24S116"]["UltraEnabledScreenClass"] == 29
+assert defaults["24S116"]["UltraScreenClassOptions"] == [29, 38]
 # Descriptor indexes were extracted from physical-device OTA libraries.
 # The unstored swimming-workout descriptor (0xffff) must never become an offset.
-for build in ("24R363", "24R364", "24R365", "24R5315i", "24S118", "24S132", "24S5086l", "24S5091f", "24S5112a", "24S5284h"):
+for build in ("24R363", "24R364", "24R365", "24R5315i", "24S116", "24S118", "24S132", "24S5086l", "24S5091f", "24S5112a", "24S5284h"):
     layout = offsets[build]
     additional = layout["AdditionalIndexes"]
     assert len(additional) == (11 if build == "24R5315i" else 13)
