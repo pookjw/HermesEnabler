@@ -52,6 +52,10 @@ Windows uses [WatchBridge](https://github.com/AdminZachary/iloader-for-windows),
 - If the iPhone app installs but the Watch app does not appear, check the Sideloadly log for `Watch apps will be stripped from the IPA`. This means the embedded Watch app was removed; installing the iPhone app alone will not install it. Use Xcode to install the Watch app.
 - Before deleting the app, always restore your MobileGestalt backup through the HermesEnabler2 app.
 
+## Agent skills marketplace
+
+This repository ships an agent-agnostic skills marketplace for HermesEnabler (build, sign/install, troubleshoot, contribute). Point a compatible coding agent at [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) and enable the `hermes-enabler` plugin. Claude Code and Codex can consume the same plugin via their optional manifests under `plugins/hermes-enabler/`; there is no MCP server.
+
 ## Credits
 
 This project incorporates code from [Gester](https://github.com/sasobhabha/Gester).
