@@ -128,9 +128,15 @@ assert defaults["24S116"]["MaxDeviceBrand"] == 2
 assert defaults["24S116"]["HermesEnabledDeviceBrand"] == 1
 assert defaults["24S116"]["UltraEnabledScreenClass"] == 29
 assert defaults["24S116"]["UltraScreenClassOptions"] == [29, 38]
+assert offsets["24S5101f"]["CacheUUID"] == "E1C78C6A-F2FD-4B9E-88FD-3F592679A372"
+for field in ("CacheDataLength", "PresenceBase", "DeviceBrandOffset", "DeviceBrandPresentOffset",
+              "ScreenClassOffset", "ScreenClassPresentOffset", "Indexes", "AdditionalIndexes"):
+    assert offsets["24S5101f"][field] == offsets["24S116"][field]
+assert not offsets["24S5101f"]["RecoveryVerified"]
+assert defaults["24S5101f"] == defaults["24S116"]
 # Descriptor indexes were extracted from physical-device OTA libraries.
 # The unstored swimming-workout descriptor (0xffff) must never become an offset.
-for build in ("24R363", "24R364", "24R365", "24R5315i", "24S116", "24S118", "24S132", "24S5086l", "24S5091f", "24S5112a", "24S5284h"):
+for build in ("24R363", "24R364", "24R365", "24R5315i", "24S116", "24S118", "24S132", "24S5086l", "24S5091f", "24S5101f", "24S5112a", "24S5284h"):
     layout = offsets[build]
     additional = layout["AdditionalIndexes"]
     assert len(additional) == (11 if build == "24R5315i" else 13)

@@ -18,7 +18,7 @@ In a watchOS 27.2.1 binary, static analysis found that the `main-screen-class` c
 
 ## ClockKit size classes and the alternative option
 
-In the extracted physical OTA ClockKit binaries for `24R364`, `24R365`, `24S116`, `24S118`, `24S132`, `24S5091f`, `24S5112a`, and `24S5284h`, static analysis of `-[CLKDevice _loadDeviceInfo]` found `main-screen-class` 29 maps to size class 6 and 38 maps to size class 9. The category lookup maps those size classes to 4 and 6; the observed `isUltra` predicate `(category & ~2) == 4` accepts both. This is a classification observation, not a guarantee that any particular Ultra face, bundle, companion gallery preview, or layout works on every model. Other screen classes are not offered merely because they appear in the switch.
+In the extracted physical OTA ClockKit binaries for `24R364`, `24R365`, `24S116`, `24S118`, `24S132`, `24S5091f`, `24S5101f`, `24S5112a`, and `24S5284h`, static analysis of `-[CLKDevice _loadDeviceInfo]` found `main-screen-class` 29 maps to size class 6 and 38 maps to size class 9. The category lookup maps those size classes to 4 and 6; the observed `isUltra` predicate `(category & ~2) == 4` accepts both. This is a classification observation, not a guarantee that any particular Ultra face, bundle, companion gallery preview, or layout works on every model. Other screen classes are not offered merely because they appear in the switch.
 
 Extracted, slide-applied ClockKit SHA-256 values for the binaries inspected:
 
@@ -30,6 +30,7 @@ Extracted, slide-applied ClockKit SHA-256 values for the binaries inspected:
 | `24S116` | `Watch7,5` | `cb49c7ab673421e05d8d82dfa5987852f03e5e66e3c17d5bd16b07b4ead4338d` |
 | `24S132` | `Watch7,11` | `908c3d1cf2c8f372af1cf8f2ff5c905be3b0c84b48b240bd5692cdcfa32ae465` |
 | `24S5091f` | `Watch7,5` | `96b069b06f58aec8b757a33094412db4accf43ef69b831cdab8bd000c9fae189` |
+| `24S5101f` | `Watch7,5` | `a990cc17babda61b798db65c6ca505b9decdb2a4f7a4d6804dd17c90f72b9133` |
 | `24S5284h` | `Watch8,1` | `06d9fce636d972df52688c19912c1d3ff4590592293193c274f9a9cd5f85875f` |
 
 For `24S5112a` / `Watch7,9`, `_loadDeviceInfo` at `0x1b7ce6d00` maps 29 to size class 6 and 38 to size class 9; the table at `0x1b7d20128` maps these to categories 4 and 6, and the predicate at `0x1b7ce7e38` accepts both. This is static evidence; the presence offset and on-device behavior remain unverified.
