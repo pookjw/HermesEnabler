@@ -37,6 +37,8 @@ For `24S5112a` / `Watch7,9`, `_loadDeviceInfo` at `0x1b7ce6d00` maps 29 to size 
 
 The model names identify OTA inputs, not successful runtime tests on those watches. Inspect the switch, category lookup table, and `isUltra` predicate again when adding a build. These hashes are for extracted outputs and may depend on extraction or slide-processing tooling.
 
+The eight remaining 27.0 beta builds (`24R5289n`, `24R5305g`, `24R5305k`, `24R5325h`, `24R5347a`, `24R5353a`, `24R5358a`, and `24R5360a`) were also inspected individually. Their ClockKit switches map 29 → 6 and 38 → 9, their category tables map 6 → 4 and 9 → 6, and the Ultra predicate accepts both. OTA model and binary fingerprints are listed in [OTA research](../OTA/README.md#watchos-270-remaining-betas); these observations do not establish on-device face behavior.
+
 The `38` path is based on [PR #48](https://github.com/pookjw/HermesEnabler/pull/48), whose author reported Modular Ultra and red night mode on `Watch7,18` / `24S5284h` with `35 → 38`. The PR's example was not compiled into that PR; this implementation adapts its checks and the existing automatic backup mechanism. We have not independently repeated its device test. Changing screen classification affects more than the Ultra gallery: faces and complications can clip or render incorrectly, especially on a smaller physical display. Selecting an available class writes it to MG immediately, including when Ultra Faces is already enabled; the picker reads its state from the cache. Restart the watch to reload consumers. Disabling Ultra Faces restores the backup value. Gallery preview failures remain unresolved.
 
 ## Open questions

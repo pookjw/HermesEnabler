@@ -14,7 +14,7 @@ The research used physical-device full OTA assets obtained from Apple's update s
 
 The recorded set contains **115 assets and 115 parsed device-tree results**. Downloads were compared with the SHA-256 values available in the collected update metadata. This establishes that those files match the expected hashes in that research catalog; it is not an independent proof of every binary interpretation. Queries performed during this investigation did not return a physical full OTA for `24R359`; do not infer that it cannot exist elsewhere.
 
-Further single-model physical OTAs were analyzed later, outside that 115-asset catalog: `24R363` (`Watch8,2`), `24S5086l` (`Watch7,9`), `24S5091f`, `24S5101f`, and `24S116` (each `Watch7,5`). They are described in their own sections below. They are not counted in the 115-asset totals. For `24R363` and `24S5086l` the library hashes are fingerprints rather than comparisons against an independent expected digest; the `24S116`, `24S5091f`, and `24S5101f` asset digests match the AppleDB metadata listed below.
+Further single-model physical OTAs were analyzed later, outside that 115-asset catalog: `24R363` (`Watch8,2`), `24S5086l` (`Watch7,9`), `24S5091f`, `24S5101f`, and `24S116` (each `Watch7,5`), plus eight 27.0 beta assets listed below. They are described in their own sections below and are not counted in the 115-asset totals. For `24R363` and `24S5086l` the library hashes are fingerprints rather than comparisons against an independent expected digest; the `24S116`, `24S5091f`, `24S5101f`, and eight additional beta asset digests match AppleDB metadata.
 
 On 2026-11-12, a subsequent search for `24S5112a` returned no matching Full OTA from the Pallas query. A 461,373,440-byte [Apple CDN update asset](https://updates.cdn-apple.com/2026FallFCS/6c21cab1-6e9d-4b61-904c-7bdd1ab87cee/com_apple_MobileAsset_SoftwareUpdate/ee8eea2b07aae7230ef445bc716d8bbd381487157bb80ec718f06511b5533923.aea), listed for a `24S5112a` prerequisite, was downloaded for `Watch7,9`. Its local SHA-256 was `5d76ca7f3ad060194f97ce3ea20d924b5233efdcee8e148cd545a0852ec157b7`; no independent expected SHA-256 was available for comparison. `ipsw ota info` reported target build `24S118`, and dyld extraction found sidecars without a primary cache. It therefore cannot establish the `24S5112a` MobileGestalt offsets or callbacks; `RecoveryVerified` remains false. The update's prerequisite relationship comes from the [OTA catalog listing](https://theapplewiki.com/wiki/OTA_Updates/Apple_Watch/27.2), while its target build was checked in the downloaded asset's metadata.
 
@@ -116,6 +116,36 @@ A physical `Watch7,9` Full OTA was analyzed. The local asset is 3,892,314,112 by
 The extracted `libMobileGestalt.dylib` SHA-256 is `78851158f1e0aef22d469c4da0d37ce0b2f30d46af6596a4c935ccfa0b93eebe`. Its embedded cache UUID is `E7D9878A-EC20-4CED-AFA4-5AA134AC5F20`, distinct from the `24S118` / `24S132` / `24S5284h` UUID despite sharing the `0x1950` layout. `_MGCreateInMemoryCache` allocates `0x1950` bytes and uses presence bytes at `0x1680 + index`. The `DeviceBrand` and `main-screen-class` indices are `0x69` and `0x1d6`, yielding `0x348`/`0x16e9` and `0xeb0`/`0x1856`. The eight primary Boolean indices (`0xae`, `0xb0`, `0xaf`, `0x2b9`, `0xda`, `0x2bb`, `0x9d`, `0xdd`) and all 13 additional stored descriptor indices match the `24S118` family. The extracted ClockKit SHA-256 is `9621f8852f08c12b3386f35b373c2b88cc0a03659366307dd6906aa2752a839b`; it maps screen class 29 to size 6 and 38 to size 9, with `_isUltra` accepting the corresponding categories. The DeviceBrand handler matches `24R363`: it reads byte 2 of `marketing-software-behavior`, requires at least four bytes, and accepts only 1–2, so `MaxDeviceBrand` is 2.
 
 These are static observations from the OTA. The cache UUID, length and descriptor offsets are independently derived for this build, but no runtime answer, cache write or recovery callback was exercised on a watch running it. `RecoveryVerified` remains false.
+
+## watchOS 27.0 remaining betas
+
+Each build below was analyzed from its own physical Full OTA; the recorded byte count and SHA-256 match [AppleDB watchOS 27 metadata](https://github.com/littlebyteorg/appledb/tree/main/osFiles/watchOS/24x%20-%2027.x). `24R5305k` is a Watch7,12-only beta 2 revision; the other assets are Watch7,5. These are separate from the original 115-asset catalog.
+
+| Build | Model | Bytes | OTA SHA-256 |
+| --- | --- | ---: | --- |
+| `24R5289n` | `Watch7,5` | 3,959,422,976 | `671425f92f207b077ce7fd2bbb310a4b9e63fdae97594dd99181b6f6f74e4801` |
+| `24R5305g` | `Watch7,5` | 3,959,422,976 | `dd93ba2477383003155860a54234f12b732f7f10c2cda201bb0a48bd0e7a3bc7` |
+| `24R5305k` | `Watch7,12` | 4,160,749,568 | `db3850a2b0a3747c39616da56a2a6ee97e202fa225336ff5dcd3382b31689009` |
+| `24R5325h` | `Watch7,5` | 3,959,422,976 | `bb8428007b6ced999624c17eff9e0c5c54c55b12d3a037ecb8ff62b3ba00c249` |
+| `24R5347a` | `Watch7,5` | 3,892,314,112 | `bea49935ee63bea0db21700aff5e5d980aec623c29f75ec5bb9e8a8c1bfe3b2c` |
+| `24R5353a` | `Watch7,5` | 3,892,314,112 | `4b3855f06c64c5a384113f544f8349e283e01cb60e91d1b5f4197652a94c1709` |
+| `24R5358a` | `Watch7,5` | 3,892,314,112 | `16434b9dd50239e6055355526111696ede0af90d9a41700473af04c47fa14942` |
+| `24R5360a` | `Watch7,5` | 3,892,314,112 | `7c3e5ea94afa6f3df99745d7ba2d70fd7f79de0499640452daff711cdf4b9329` |
+
+Extraction used `ipsw` 3.1.745 with dyld slide fixups. Fingerprints below identify extracted files, not independently supplied expected hashes:
+
+| Build | libMobileGestalt SHA-256 | ClockKit SHA-256 |
+| --- | --- | --- |
+| `24R5289n` | `98abb78a7dcbd94a4d1760823c1d0f1f7ab775e0a573a1a06e2ed6a18ec39d06` | `9c74f7b3b0d6a32a5646e2f6afbf7133ff6735a7fb972cb08ea97ebc821b773f` |
+| `24R5305g`, `24R5305k` | `aa8351beac7611581b5a483eb6a26f91ed6e26aed30e059db64f03497bef34a7` | `05d209b84ce9c6f7f2d78a8cbb2ca00fa4b04ad1102a41c394eca589ced6475f` |
+| `24R5325h` | `83e5d4b994ff99b27bca6a3f8b915d005bf005c9890c9c5c8d6f0c522815df32` | `01e41ebb7a75558c4a0f675aab225cc4306b319f55bb09a1c0fb8ad09ac7b6c4` |
+| `24R5347a` | `672433665d90c4e199fa2b56bfa36788dc8703d4960f457c90ff4e1ba542175e` | `b28b3ddfbd76869a6f5f99193a6a28ac5e0134c3724c5f89d56a3dba27582142` |
+| `24R5353a` | `4978bfa1271a49d01f1a0b92f725f3e35714b0c9de519c26337a79744c956fed` | `3c6b021d4d5f69f0896291d311f1c79fbed33ad7ca78a099d75b16e05ea6f250` |
+| `24R5358a`, `24R5360a` | `cb9744103734880e56cb4dfc790821b2243f2adc3d97b08d92ff2eef627edd06` | `53853555502d8076383590838916fb5c4eb9f6d57376d760c7f48555114ca44f` |
+
+`24R5289n` allocates `0x193e` bytes, uses presence base `0x1670`, and has DeviceBrand / screen-class indices `105` / `468`. The other seven allocate `0x1947`, use presence base `0x1678`, and have indices `105` / `469`. All DeviceBrand callbacks accept only 1–2. The eight primary Boolean descriptors and eleven additional stored descriptors were inspected per build; the swimming descriptor is `0xffff`, and continuous heart rate / audio intelligence descriptors were not found. The first beta has action-button / keyboard / Rotate to Wake indices `695` / `697` / `641`; the other seven use `696` / `698` / `642`.
+
+For each ClockKit binary, `_loadDeviceInfo` maps screen classes 29 and 38 to size classes 6 and 9; the category table maps those to 4 and 6, and `(category & ~2) == 4` accepts both. This is static analysis only. `RecoveryVerified` remains false for all eight; neither physical-device runtime values nor native recovery callbacks were verified.
 
 ## watchOS 27.2 beta 3 (`24S5101f`)
 

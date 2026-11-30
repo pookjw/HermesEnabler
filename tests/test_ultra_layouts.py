@@ -134,6 +134,45 @@ for field in ("CacheDataLength", "PresenceBase", "DeviceBrandOffset", "DeviceBra
     assert offsets["24S5101f"][field] == offsets["24S116"][field]
 assert not offsets["24S5101f"]["RecoveryVerified"]
 assert defaults["24S5101f"] == defaults["24S116"]
+early_27_beta_uuids = {
+    "24R5289n": "D5E8AE74-1BB6-4A2F-B0DC-834E38FAC60B",
+    "24R5305g": "8A26FD49-0D5B-47C2-A9BE-B52CB59F3CE4",
+    "24R5305k": "8A26FD49-0D5B-47C2-A9BE-B52CB59F3CE4",
+    "24R5325h": "913BF6DE-649F-4CAB-9580-FD5C228AB8AE",
+    "24R5347a": "C27EE924-CFD4-4C6E-946C-CEFD7DE97BC7",
+    "24R5353a": "A875C308-55E6-4B9C-BDAA-5AC481E5DD85",
+    "24R5358a": "A875C308-55E6-4B9C-BDAA-5AC481E5DD85",
+    "24R5360a": "A875C308-55E6-4B9C-BDAA-5AC481E5DD85",
+}
+for build, uuid in early_27_beta_uuids.items():
+    layout = offsets[build]
+    first = build == "24R5289n"
+    assert layout["CacheUUID"] == uuid
+    assert layout["CacheDataLength"] == (0x193e if first else 0x1947)
+    assert layout["PresenceBase"] == (0x1670 if first else 0x1678)
+    assert layout["DeviceBrandOffset"] == 0x348
+    assert layout["DeviceBrandPresentOffset"] == layout["PresenceBase"] + 105
+    assert layout["ScreenClassOffset"] == (0xea0 if first else 0xea8)
+    assert layout["ScreenClassPresentOffset"] == layout["PresenceBase"] + (468 if first else 469)
+    assert layout["Indexes"]["ActionButton"] == (695 if first else 696)
+    assert layout["Indexes"]["Keyboard"] == (697 if first else 698)
+    for key in ("AlwaysOnDisplay", "AlwaysOnTime", "AlwaysOnDisplayFlipbook",
+                "DoubleTap", "AODVibrancy", "EnvironmentalDosimetry"):
+        assert layout["Indexes"][key] == offsets["24R5315i"]["Indexes"][key]
+    assert layout["AdditionalIndexes"]["nmOy2K5HzAAs2QNAi8wR+Q"] == (641 if first else 642)
+    assert len(layout["AdditionalIndexes"]) == 11
+    for key, index in layout["AdditionalIndexes"].items():
+        if key != "nmOy2K5HzAAs2QNAi8wR+Q":
+            assert index == offsets["24R5315i"]["AdditionalIndexes"][key]
+        assert index * 8 + 8 <= layout["CacheDataLength"]
+        assert layout["PresenceBase"] + index < layout["CacheDataLength"]
+    assert "W2RPjaqovtsgiRB6ScePGA" not in layout["AdditionalIndexes"]
+    assert "rb2tKZxlj0Gm2tBmUQSLqQ" not in layout["AdditionalIndexes"]
+    assert not layout["RecoveryVerified"]
+    assert defaults[build]["MaxDeviceBrand"] == 2
+    assert defaults[build]["HermesEnabledDeviceBrand"] == 1
+    assert defaults[build]["UltraEnabledScreenClass"] == 29
+    assert defaults[build]["UltraScreenClassOptions"] == [29, 38]
 # Descriptor indexes were extracted from physical-device OTA libraries.
 # The unstored swimming-workout descriptor (0xffff) must never become an offset.
 for build in ("24R363", "24R364", "24R365", "24R5315i", "24S116", "24S118", "24S132", "24S5086l", "24S5091f", "24S5101f", "24S5112a", "24S5284h"):

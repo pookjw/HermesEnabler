@@ -32,6 +32,8 @@ The Watch Speaker Playback key `rJl1HTk57uav5OTZZAyc6g` (`DeviceSupportsWatchSpe
 
 Type `5` for the On-Device Siri descriptor must not be treated as evidence that its native value is a Boolean. The app only accepts an existing backup override of numeric 0 or 1 for the Boolean-toggle path; other values are rejected rather than coerced. The OTA descriptor observation does not validate every callback dependency, real-device access, or the original state of a particular watch.
 
+For `24R5289n`, `24R5305g`, `24R5305k`, `24R5325h`, `24R5347a`, `24R5353a`, `24R5358a`, and `24R5360a`, physical OTA descriptors establish 11 stored additional keys: the table's `24R363` indices apply except Rotate to Wake, which is `0x281` on `24R5289n` and `0x282` on the other seven. Continuous heart rate (`W2RPjaqovtsgiRB6ScePGA`) and Audio Intelligence (`rb2tKZxlj0Gm2tBmUQSLqQ`) were not found in these extracted libraries and are omitted. Swimming Workouts remains unstored. All eight builds have `RecoveryVerified = false` and require the complete raw-cache match.
+
 ## Recovery policy and unresolved snapshots
 
 The initial backup is the first available source, followed by the existing system-derived recovery for the keys whose independent checks have been researched. A non-recoverable toggle restores the initial `CacheExtra` value, including the absence of an override, rather than forcing false. When a key's stored slot cannot be verified, a changed raw cache causes recovery to stop.

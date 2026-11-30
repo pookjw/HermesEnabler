@@ -4,6 +4,62 @@
 <dict>
 	<key>Builds</key>
 	<dict>
+		<key>24R5289n</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
+		<key>24R5305g</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
+		<key>24R5305k</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
+		<key>24R5325h</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
+		<key>24R5347a</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
+		<key>24R5353a</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
+		<key>24R5358a</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
+		<key>24R5360a</key>
+		<dict>
+			<key>MaxDeviceBrand</key><integer>2</integer>
+			<key>HermesEnabledDeviceBrand</key><integer>1</integer>
+			<key>UltraEnabledScreenClass</key><integer>29</integer>
+			<key>UltraScreenClassOptions</key><array><integer>29</integer><integer>38</integer></array>
+		</dict>
 		<key>24R359</key>
 		<dict>
 			<key>MaxDeviceBrand</key>
