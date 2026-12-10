@@ -235,6 +235,9 @@
         }
       }
     },
+    "%lld×" : {
+
+    },
     "A backup has been received from your iPhone.\n\nFile: %@\n\nSHA-256:\n%@\n\nThe file will only be added to the backup library.\nNo MobileGestalt restoration will be performed." : {
       "localizations" : {
         "de" : {
@@ -2013,10 +2016,22 @@
         }
       }
     },
+    "Apply Artwork Scale Factor" : {
+
+    },
     "Apply Model Name" : {
 
     },
     "Apply OS Product Name" : {
+
+    },
+    "Artwork Scale Factor" : {
+
+    },
+    "Artwork scale factor must be 1, 2, or 3." : {
+
+    },
+    "ArtworkDeviceScaleFactor is missing or is not an integer." : {
 
     },
     "Audio Intelligence" : {
@@ -6377,6 +6392,9 @@
         }
       }
     },
+    "Current or original MobileGestalt artwork settings are invalid." : {
+
+    },
     "Current or original MobileGestalt CacheExtra is invalid." : {
 
     },
@@ -9040,6 +9058,9 @@
           }
         }
       }
+    },
+    "MobileGestalt artwork settings are missing or invalid." : {
+
     },
     "MobileGestalt CacheExtra is missing or invalid." : {
       "extractionState" : "manual",
@@ -12113,6 +12134,9 @@
     "Restore Original OS Product Name" : {
 
     },
+    "Restore Original Scale Factor" : {
+
+    },
     "Restore Original Size" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12815,6 +12839,9 @@
           }
         }
       }
+    },
+    "Scale Factor" : {
+
     },
     "Screen dimensions are invalid." : {
       "localizations" : {
@@ -14293,6 +14320,9 @@
     "The artwork model name has an unsupported value type." : {
 
     },
+    "The artwork scale factor did not save as requested." : {
+
+    },
     "The cache was written, but DeviceBrand could not be verified." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14717,6 +14747,12 @@
     "The original artwork model name has an unsupported value type." : {
 
     },
+    "The original artwork scale factor could not be restored." : {
+
+    },
+    "The original artwork scale factor is not numeric." : {
+
+    },
     "The original or current artwork value is not a dictionary." : {
 
     },
@@ -15076,9 +15112,6 @@
           }
         }
       }
-    },
-    "This edits the separate ProductName value, currently “Watch OS” in your backup. Settings may not display it." : {
-
     },
     "Ultra Face Layout" : {
       "localizations" : {

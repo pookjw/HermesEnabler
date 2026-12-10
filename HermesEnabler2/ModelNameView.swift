@@ -8,7 +8,6 @@ struct ModelNameView: View {
     @State private var osProductName = ""
     @State private var osProductNameStatus = ""
     @State private var artworkScaleFactor = 2
-    @State private var artworkScaleStatus = ""
 
     var body: some View {
         List {
@@ -32,7 +31,7 @@ struct ModelNameView: View {
                     var error: NSString?
                     if BQRestoreMarketingProductNameOverride(&error) {
                         marketingProductName = (BQGetMarketingProductNameOverride(nil) as String?) ?? ""
-                        status = "Original model name override restored. Restart the watch to reload Settings."
+                        status = "Original model name restored. Restart the watch to reload Settings."
                     } else {
                         status = (error as String?) ?? "Could not restore the original model name."
                     }
@@ -64,8 +63,6 @@ struct ModelNameView: View {
                         osProductNameStatus = (error as String?) ?? "Could not restore the original OS product name."
                     }
                 }
-
-
             }
 
             Section("Artwork Scale Factor") {
@@ -77,10 +74,8 @@ struct ModelNameView: View {
 
                 Button("Apply Artwork Scale Factor") {
                     var error: NSString?
-                    if BQSetArtworkDeviceScaleFactor(artworkScaleFactor, &error) {
-                        artworkScaleStatus = "Scale factor saved. Restart the watch to reload it."
-                    } else {
-                        artworkScaleStatus = (error as String?) ?? "Could not update the artwork scale factor."
+                    if !BQSetArtworkDeviceScaleFactor(artworkScaleFactor, &error) {
+                        print("[UI] Could not update artwork scale factor: \((error as String?) ?? "Unknown error")")
                     }
                 }
 
@@ -91,22 +86,11 @@ struct ModelNameView: View {
                         if BQGetArtworkDeviceScaleFactor(&originalScale, nil) {
                             artworkScaleFactor = originalScale
                         }
-                        artworkScaleStatus = "Original scale factor restored. Restart the watch to reload it."
                     } else {
-                        artworkScaleStatus = (error as String?) ?? "Could not restore the original scale factor."
+                        print("[UI] Could not restore artwork scale factor: \((error as String?) ?? "Unknown error")")
                     }
                 }
-
-                Text("Your backup has a scale factor of 2. Changing it may affect artwork sizing or clarity; it does not change the physical display resolution.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                if !artworkScaleStatus.isEmpty {
-                    Text(artworkScaleStatus)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
             }
-
         }
         .navigationTitle("Model Name")
         .disabled(!model.hasBackup)
