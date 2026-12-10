@@ -23,11 +23,11 @@ struct ContentView: View {
                         NavigationLink { IntelligenceView(model: model) } label: {
                             Label("Siri & Intelligence", systemImage: "sparkles")
                         }
-                    }
-                    Section("Utilities") {
                         NavigationLink { ModelNameView(model: model) } label: {
                             Label("Model Name", systemImage: "applewatch")
                         }
+                    }
+                    Section("Utilities") {
                         NavigationLink { BackupView(model: model) } label: {
                             Label("MG Backups", systemImage: "archivebox")
                         }
