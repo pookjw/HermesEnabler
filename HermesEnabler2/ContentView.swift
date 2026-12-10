@@ -25,6 +25,9 @@ struct ContentView: View {
                         }
                     }
                     Section("Utilities") {
+                        NavigationLink { ModelNameView(model: model) } label: {
+                            Label("Model Name", systemImage: "applewatch")
+                        }
                         NavigationLink { BackupView(model: model) } label: {
                             Label("MG Backups", systemImage: "archivebox")
                         }

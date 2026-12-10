@@ -351,6 +351,12 @@
         }
       }
     },
+    "A model name field has an unsupported value type." : {
+
+    },
+    "A model name override did not save the requested value." : {
+
+    },
     "Absolute Altimeter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1353,6 +1359,12 @@
         }
       }
     },
+    "An original model name field could not be restored." : {
+
+    },
+    "An original model name field has an unsupported value type." : {
+
+    },
     "AOD 1 Hz" : {
       "localizations" : {
         "de" : {
@@ -2000,6 +2012,12 @@
           }
         }
       }
+    },
+    "Apply Model Name" : {
+
+    },
+    "Apply OS Product Name" : {
+
     },
     "Audio Intelligence" : {
       "extractionState" : "manual",
@@ -6359,6 +6377,9 @@
         }
       }
     },
+    "Current or original MobileGestalt CacheExtra is invalid." : {
+
+    },
     "Current Reported Size" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6417,6 +6438,12 @@
           }
         }
       }
+    },
+    "Custom model name" : {
+
+    },
+    "Custom OS product name" : {
+
     },
     "Delete" : {
       "extractionState" : "manual",
@@ -7184,6 +7211,12 @@
           }
         }
       }
+    },
+    "Enter a name from 1 to 64 characters." : {
+
+    },
+    "Enter a product name from 1 to 64 characters." : {
+
     },
     "escape failed (%lld)" : {
       "localizations" : {
@@ -9419,6 +9452,9 @@
         }
       }
     },
+    "Model Name" : {
+
+    },
     "Native additional recovery is unavailable for this watchOS build." : {
       "localizations" : {
         "de" : {
@@ -10595,6 +10631,9 @@
         }
       }
     },
+    "OS Product Name (Experimental)" : {
+
+    },
     "Other / unchanged" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10948,6 +10987,9 @@
           }
         }
       }
+    },
+    "ProductName has an unsupported value type." : {
+
     },
     "Raise to Speak" : {
       "extractionState" : "manual",
@@ -12064,6 +12106,12 @@
           }
         }
       }
+    },
+    "Restore Original Model Name" : {
+
+    },
+    "Restore Original OS Product Name" : {
+
     },
     "Restore Original Size" : {
       "extractionState" : "manual",
@@ -14239,6 +14287,12 @@
         }
       }
     },
+    "The artwork model name did not save the requested value." : {
+
+    },
+    "The artwork model name has an unsupported value type." : {
+
+    },
     "The cache was written, but DeviceBrand could not be verified." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14533,6 +14587,9 @@
         }
       }
     },
+    "The initial backup has no valid CacheExtra dictionary." : {
+
+    },
     "The initial backup is protected and cannot be deleted." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14592,6 +14649,9 @@
         }
       }
     },
+    "The MobileGestalt artwork description is not a dictionary." : {
+
+    },
     "The MobileGestalt backup is invalid." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14650,6 +14710,21 @@
           }
         }
       }
+    },
+    "The original artwork model name could not be restored." : {
+
+    },
+    "The original artwork model name has an unsupported value type." : {
+
+    },
+    "The original or current artwork value is not a dictionary." : {
+
+    },
+    "The original ProductName could not be restored." : {
+
+    },
+    "The original ProductName has an unsupported value type." : {
+
     },
     "The original screen class is an Ultra layout. An earlier backup may be needed to disable Ultra Faces." : {
       "localizations" : {
@@ -15001,6 +15076,9 @@
           }
         }
       }
+    },
+    "This edits the separate ProductName value, currently “Watch OS” in your backup. Settings may not display it." : {
+
     },
     "Ultra Face Layout" : {
       "localizations" : {

@@ -124,6 +124,16 @@ NSString *BQGetRegionCode(NSString **err);
 NSString *BQGetSalesRegion(NSString **err);
 BOOL BQSetRegionCode(NSString *code, NSString **err);
 BOOL BQSetSalesRegion(NSString *suffix, NSString **err);
+// Experimental branded model-name override in MobileGestalt.
+NSString *BQGetMarketingProductNameOverride(NSString **err);
+BOOL BQSetMarketingProductNameOverride(NSString *name, NSString **err);
+BOOL BQRestoreMarketingProductNameOverride(NSString **err);
+NSString *BQGetOSProductName(NSString **err);
+BOOL BQSetOSProductName(NSString *name, NSString **err);
+BOOL BQRestoreOSProductName(NSString **err);
+BOOL BQGetArtworkDeviceScaleFactor(NSInteger *scaleFactor, NSString **err);
+BOOL BQSetArtworkDeviceScaleFactor(NSInteger scaleFactor, NSString **err);
+BOOL BQRestoreArtworkDeviceScaleFactor(NSString **err);
 
 // Reported main-screen pixel dimensions in CacheExtra. Passing zero for both
 // dimensions restores the original values (including absent fields) from backup.
