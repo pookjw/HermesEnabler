@@ -235,6 +235,9 @@
         }
       }
     },
+    "%lld×" : {
+
+    },
     "A backup has been received from your iPhone.\n\nFile: %@\n\nSHA-256:\n%@\n\nThe file will only be added to the backup library.\nNo MobileGestalt restoration will be performed." : {
       "localizations" : {
         "de" : {
@@ -350,6 +353,12 @@
           }
         }
       }
+    },
+    "A model name field has an unsupported value type." : {
+
+    },
+    "A model name override did not save the requested value." : {
+
     },
     "Absolute Altimeter" : {
       "extractionState" : "manual",
@@ -1353,6 +1362,12 @@
         }
       }
     },
+    "An original model name field could not be restored." : {
+
+    },
+    "An original model name field has an unsupported value type." : {
+
+    },
     "AOD 1 Hz" : {
       "localizations" : {
         "de" : {
@@ -2000,6 +2015,24 @@
           }
         }
       }
+    },
+    "Apply Artwork Scale Factor" : {
+
+    },
+    "Apply Model Name" : {
+
+    },
+    "Apply OS Product Name" : {
+
+    },
+    "Artwork Scale Factor" : {
+
+    },
+    "Artwork scale factor must be 1, 2, or 3." : {
+
+    },
+    "ArtworkDeviceScaleFactor is missing or is not an integer." : {
+
     },
     "Audio Intelligence" : {
       "extractionState" : "manual",
@@ -6359,6 +6392,12 @@
         }
       }
     },
+    "Current or original MobileGestalt artwork settings are invalid." : {
+
+    },
+    "Current or original MobileGestalt CacheExtra is invalid." : {
+
+    },
     "Current Reported Size" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6417,6 +6456,12 @@
           }
         }
       }
+    },
+    "Custom model name" : {
+
+    },
+    "Custom OS product name" : {
+
     },
     "Delete" : {
       "extractionState" : "manual",
@@ -7184,6 +7229,12 @@
           }
         }
       }
+    },
+    "Enter a name from 1 to 64 characters." : {
+
+    },
+    "Enter a product name from 1 to 64 characters." : {
+
     },
     "escape failed (%lld)" : {
       "localizations" : {
@@ -9008,6 +9059,9 @@
         }
       }
     },
+    "MobileGestalt artwork settings are missing or invalid." : {
+
+    },
     "MobileGestalt CacheExtra is missing or invalid." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9418,6 +9472,9 @@
           }
         }
       }
+    },
+    "Model Name" : {
+
     },
     "Native additional recovery is unavailable for this watchOS build." : {
       "localizations" : {
@@ -10595,6 +10652,9 @@
         }
       }
     },
+    "OS Product Name (Experimental)" : {
+
+    },
     "Other / unchanged" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10948,6 +11008,9 @@
           }
         }
       }
+    },
+    "ProductName has an unsupported value type." : {
+
     },
     "Raise to Speak" : {
       "extractionState" : "manual",
@@ -12065,6 +12128,15 @@
         }
       }
     },
+    "Restore Original Model Name" : {
+
+    },
+    "Restore Original OS Product Name" : {
+
+    },
+    "Restore Original Scale Factor" : {
+
+    },
     "Restore Original Size" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12767,6 +12839,9 @@
           }
         }
       }
+    },
+    "Scale Factor" : {
+
     },
     "Screen dimensions are invalid." : {
       "localizations" : {
@@ -14239,6 +14314,15 @@
         }
       }
     },
+    "The artwork model name did not save the requested value." : {
+
+    },
+    "The artwork model name has an unsupported value type." : {
+
+    },
+    "The artwork scale factor did not save as requested." : {
+
+    },
     "The cache was written, but DeviceBrand could not be verified." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14533,6 +14617,9 @@
         }
       }
     },
+    "The initial backup has no valid CacheExtra dictionary." : {
+
+    },
     "The initial backup is protected and cannot be deleted." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14592,6 +14679,9 @@
         }
       }
     },
+    "The MobileGestalt artwork description is not a dictionary." : {
+
+    },
     "The MobileGestalt backup is invalid." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14650,6 +14740,27 @@
           }
         }
       }
+    },
+    "The original artwork model name could not be restored." : {
+
+    },
+    "The original artwork model name has an unsupported value type." : {
+
+    },
+    "The original artwork scale factor could not be restored." : {
+
+    },
+    "The original artwork scale factor is not numeric." : {
+
+    },
+    "The original or current artwork value is not a dictionary." : {
+
+    },
+    "The original ProductName could not be restored." : {
+
+    },
+    "The original ProductName has an unsupported value type." : {
+
     },
     "The original screen class is an Ultra layout. An earlier backup may be needed to disable Ultra Faces." : {
       "localizations" : {
