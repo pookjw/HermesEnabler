@@ -10,7 +10,7 @@ import SwiftUI
 @main
 struct HermesEnabler2App: App {
     init() {
-        WatchConnectivityManager.shared.activate()
+        WatchHTTPServer.shared.start()
     }
     
     var body: some Scene {

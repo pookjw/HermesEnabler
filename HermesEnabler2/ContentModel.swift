@@ -46,28 +46,20 @@ final class ContentModel {
     var backups: [BackupItem] = []
     var selectedBackupID = ""
     var showRestoreConfirmation = false
-    
-    // MARK: - External backup import
-    var pendingExternalBackupID: String?
-    var pendingExternalBackupData: Data?
-    var pendingExternalBackupName = ""
-    var pendingExternalBackupSHA256 = ""
-    var showExternalImportConfirmation = false
-    var advanceExternalBackupQueue = false
-    
+
     struct BackupItem: Identifiable {
         let id: String
         let date: Date
         let kind: String
     }
-    
+
     struct ResolutionPreset: Identifiable {
         let title: String
         let width: Int
         let height: Int
         var id: String { "\(width)x\(height)" }
     }
-    
+
     static let resolutionPresets = [
         ResolutionPreset(title: "SE · 40 mm", width: 324, height: 394),
         ResolutionPreset(title: "SE · 44 mm", width: 368, height: 448),
@@ -76,14 +68,14 @@ final class ContentModel {
         ResolutionPreset(title: "S10–S12 · 42 mm", width: 374, height: 446),
         ResolutionPreset(title: "S10–S12 · 46 mm", width: 416, height: 496)
     ]
-    
+
     struct RegionOption: Identifiable {
         let title: String
         let regionCode: String
         let salesSuffix: String
         var id: String { regionCode }
     }
-    
+
     // Region code and sales region are deliberately independent. The former
     // writes RegionCode only; the latter writes only the sales suffix field.
     static let regionOptions = [
@@ -95,84 +87,13 @@ final class ContentModel {
         RegionOption(title: "United Kingdom", regionCode: "B", salesSuffix: "B/A"),
         RegionOption(title: "Canada", regionCode: "C", salesSuffix: "C/A")
     ]
-    
+
     func refreshBackups() {
         hasBackup = BQBackupExists()
         backups = BQListGestaltBackups().compactMap { record in
             guard let id = record["id"] as? String, let date = record["date"] as? Date else { return nil }
             return BackupItem(id: id, date: date, kind: (record["kind"] as? String) ?? "Initial")
         }
-    }
-    
-    func showNextExternalBackup() {
-        guard !showExternalImportConfirmation,
-              let pending = WatchConnectivityManager.shared.nextPendingBackup() else { return }
-        pendingExternalBackupID = pending.id
-        prepareExternalBackupImport(data: pending.data, fileName: pending.fileName, sha256: pending.sha256)
-    }
-
-    func prepareExternalBackupImport(
-        data: Data,
-        fileName: String,
-        sha256: String
-    ) {
-        pendingExternalBackupData = data
-        pendingExternalBackupName = fileName
-        pendingExternalBackupSHA256 = sha256
-        showExternalImportConfirmation = true
-        
-        message = "An external backup is waiting for your confirmation."
-    }
-    
-    func confirmExternalBackupImport() {
-        guard let data = pendingExternalBackupData else {
-            message = "No external backup is waiting for import."
-            clearPendingExternalBackup()
-            return
-        }
-        
-        var identifier: NSString?
-        var error: NSString?
-        
-        let success = BQImportGestaltBackup(
-            data,
-            &identifier,
-            &error
-        )
-        
-        if success {
-            message = "External backup imported successfully."
-            
-            print("[UI] External backup imported: \(identifier ?? "Unknown")")
-            print("[UI] Imported file: \(pendingExternalBackupName)")
-            print("[UI] SHA256: \(pendingExternalBackupSHA256)")
-            
-            refreshBackups()
-        } else {
-            message = (error as String?) ?? "External backup import failed."
-            print("[UI] External backup import failed: \(message)")
-        }
-        
-        if success { clearPendingExternalBackup(removeStored: true) }
-    }
-    
-    func rejectExternalBackupImport() {
-        message = "External backup rejected."
-        print("[UI] External backup rejected: \(pendingExternalBackupName)")
-        
-        clearPendingExternalBackup(removeStored: true)
-    }
-    
-    private func clearPendingExternalBackup(removeStored: Bool = false) {
-        advanceExternalBackupQueue = removeStored
-        if removeStored, let id = pendingExternalBackupID {
-            WatchConnectivityManager.shared.removePendingBackup(id: id)
-        }
-        pendingExternalBackupID = nil
-        pendingExternalBackupData = nil
-        pendingExternalBackupName = ""
-        pendingExternalBackupSHA256 = ""
-        showExternalImportConfirmation = false
     }
     
     var selectedRegionCodeTitle: String {
@@ -227,16 +148,6 @@ final class ContentModel {
                     result = "Initial MobileGestalt backup saved."
                 } else {
                     result = (error as String?) ?? "Initial backup failed."
-                }
-                
-                // Transfer the original backup whether it was just created
-                // or already existed.
-                if BQBackupExists() {
-                    print("[WC] Original backup available, checking transfer")
-                    
-                    WatchConnectivityManager.shared.transferOriginalBackup()
-                } else {
-                    print("[WC] Original backup is not available for transfer")
                 }
             case .manualBackup:
                 result = BQCreateGestaltBackup(false, &error) != nil

@@ -1,4 +1,4 @@
-# HermesEnabler 2
+# HermesEnabler 2 (Standalone watchOS + macOS Companion)
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md)
 
@@ -7,54 +7,54 @@
 > Supported on watchOS 27.0 through 27.3 beta 1.
 > If you’re using an unsupported watchOS version, use [Clocky](https://github.com/pookjw/Clocky).
 
-## Installation
+## Architecture
 
-### macOS
+HermesEnabler 2 runs as a **standalone watch-only app** (`HermesEnabler2`, no iPhone companion required) paired with a native **macOS companion app** (`HermesMac`):
 
-On macOS you can install the prebuilt IPA with Sideloadly or build the app directly with Xcode. Either way, the iPhone must be paired with the target Apple Watch, and the Watch must run a supported watchOS version.
+- **Watch app (`HermesEnabler2`)**: Runs independently on Apple Watch (`WKApplication = YES`, `WKRunsIndependentlyOfCompanionApp = YES`) and hosts an embedded HTTP/webhook server advertised over the local network via **Bonjour (`_hermesenabler._tcp`)** with a 6-digit Pairing PIN.
+- **Mac app (`HermesMac`)**: Automatically discovers one or more Apple Watches via Bonjour (or manual IP/port), manages multiple watches with per-watch local backup archives, provides one-click tweak presets and all individual capability switches, and includes an accessible filesystem browser and live plist/text/hex editor.
 
-#### Install the IPA
+## Installation & Usage
 
-1. Download the IPA from [Releases](https://github.com/pookjw/HermesEnabler/releases).
-2. Install [Sideloadly](https://sideloadly.io) on your Mac, connect your iPhone with a cable, and select it in Sideloadly.
-3. Drag the IPA into Sideloadly and enter your Apple ID. Turn off **Use automatic bundle ID**, set a fixed Bundle Identifier, and start signing.
-4. On the iPhone, open **Settings → General → VPN & Device Management** and trust your developer certificate.
-5. On the iPhone, open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm.
-6. On the iPhone, open the **Watch** app, go to **My Watch → Apps**, and install **HermesEnabler2** on the Watch.
-7. On the Apple Watch, open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm. If the option is not shown, install the Watch app first and check again.
-8. Open **HermesEnabler2** on your Apple Watch and follow the steps in the app.
-
-#### Build with Xcode
+### 1. Build and install the Watch app (`HermesEnabler2`)
 
 1. Open [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj) in Xcode.
-2. Select your Apple Watch as the run destination and click **Run**.
-3. Open **HermesEnabler2** on your Apple Watch and follow the steps in the app.
+2. Select the **HermesEnabler2** scheme and configure your Signing Team, a fixed `WATCH_BUNDLE_IDENTIFIER`, and matching App Group (`group.$(WATCH_BUNDLE_IDENTIFIER)`).
+3. Select your Apple Watch as the run destination and click **Run**.
+4. Open **HermesEnabler2** on your Apple Watch. The local HTTP/Bonjour server starts automatically; open **Mac Remote** to view the 6-digit Pairing PIN.
 
-### Windows
+### 2. Run the macOS app (`HermesMac`)
 
-Windows uses [WatchBridge](https://github.com/AdminZachary/iloader-for-windows), a community tool that prepares Developer Mode and installs an IPA containing both an iPhone host app and a Watch app. It is not affiliated with Apple or with this project.
+1. Select the **HermesMac** scheme in Xcode and click **Run** (macOS 14.0+).
+2. Make sure your Mac and Apple Watch are on the same Wi-Fi network. Your watch(es) appear automatically in the sidebar via Bonjour (`_hermesenabler._tcp`), or click **+** to connect by IP and port.
+3. Enter the 6-digit Pairing PIN shown on the Watch.
+4. From the Mac app you can:
+   - **Overview**: Inspect Watch build/hardware/App Group info, set custom nicknames for multiple watches, view `bqtool.log`, and respring Carousel.
+   - **Tweaks & Presets**: Apply one-click presets (*Hermès Edition*, *Ultra Experience*, *Full Always-On Display*, *Smart Controls & Voice*, *Siri & Intelligence*) or toggle individual watchOS capabilities, screen resolution, and region fields.
+   - **Accessible Files**: Browse all accessible system and sandbox roots (MobileGestalt Caches, SystemGroups, App Documents, MGBackups, App Group, or any custom path reachable via `BQEscape`), edit binary/XML `.plist` files with a structured key-value editor (annotated with MobileGestalt key names) or XML source editor, edit logs/JSON/text, and export/replace raw files.
+   - **Backups**: Create initial/manual backups, sync all watch backups into a per-watch local Mac archive (accessible even when the Watch is offline), export/import `.plist` files via Finder, diff any backup against the live `com.apple.MobileGestalt.plist`, and restore backups safely.
 
-1. Install **Apple Mobile Device Service** by installing [iTunes](https://www.apple.com/itunes/) or the **Apple Devices** app from the Microsoft Store. WatchBridge needs it for USB and Wi-Fi communication. WebView2 is built into Windows 11.
-2. Make sure your iPhone is paired with the target Apple Watch. WatchBridge supports only one paired Watch at a time; if more than one is paired, the preparation step stops instead of guessing.
-3. Download `watchbridge-windows.zip` from [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest), extract it, and run `WatchBridge.exe`. The executable is unsigned, so Windows SmartScreen may warn on first launch.
-4. Download the IPA from [Releases](https://github.com/pookjw/HermesEnabler/releases). Use the original IPA that contains both the iPhone host and the `Watch/*.app`; Watch-only packages are not supported.
-5. Connect the paired iPhone over USB and select it in WatchBridge.
-6. Pair the Watch and confirm the trust prompt on the Watch. Request the **Developer Mode** switch, then on the Watch open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm. Return to WatchBridge and click **Check again**. WatchBridge does not enable Developer Mode or restart the Watch for you.
-7. Sign in with your Apple ID, select the HermesEnabler2 IPA, and start signing and installation. WatchBridge installs the iPhone host app first, then the Watch app.
-8. Open **HermesEnabler2** on your Apple Watch and follow the steps in the app.
+### 3. Direct Webhook / REST API
 
-> Developer-mode preparation requires a USB connection. After pairing over USB once, installs and renewals can use Wi-Fi.
+You can also automate tweaks or resprings via `curl` or Shortcuts against `http://<watch-ip>:<port>`:
+
+- `GET /` — Status page
+- `GET /api/ping` — Identity & health check (unauthenticated)
+- `GET /api/info` — Watch details & MobileGestalt status
+- `GET /api/tweaks` — Read all tweak states
+- `POST /api/tweaks` or `POST /api/webhook` — Apply a tweak (`{"key":"hermes","value":true}`), batch (`{"changes":{...}}`), preset (`{"preset":"hermes_edition"}`), or action (`{"action":"respring"}`)
+- `POST /api/respring` — Restart Carousel
+- `GET/POST /api/backups`, `GET/DELETE /api/backups/:id`, `POST /api/backups/:id/restore`, `POST /api/backups/import`
+- `GET /api/fs/roots`, `GET /api/fs/list?path=...`, `GET/PUT/DELETE /api/fs/file?path=...`, `POST /api/fs/mkdir?path=...`
+- `GET /api/logs` — Fetch `Documents/bqtool.log`
+
+Pass `Authorization: Bearer <PIN>` (or `X-Hermes-Token: <PIN>`) when Pairing PIN protection is enabled.
 
 ## Cautions
 
 - watchOS 26 is not supported.
-- In Sideloadly, disable **Use automatic bundle ID** and use a fixed Bundle Identifier. Keep the same Bundle Identifier and Apple ID for every update so the app can retain its existing data and backup.
-- If the iPhone app installs but the Watch app does not appear, check the Sideloadly log for `Watch apps will be stripped from the IPA`. This means the embedded Watch app was removed; installing the iPhone app alone will not install it. Use Xcode to install the Watch app.
-- Before deleting the app, always restore your MobileGestalt backup through the HermesEnabler2 app.
-
-## Agent skills marketplace
-
-This repository ships an agent-agnostic skills marketplace for HermesEnabler (build, sign/install, troubleshoot, contribute). Point a compatible coding agent at [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) and enable the `hermes-enabler` plugin. Claude Code and Codex can consume the same plugin via their optional manifests under `plugins/hermes-enabler/`; there is no MCP server.
+- Keep the same Watch Bundle Identifier and Apple ID for updates so the app retains its existing data and initial backup.
+- Before deleting the Watch app, sync your backups to `HermesMac` and restore your original MobileGestalt backup.
 
 ## Credits
 

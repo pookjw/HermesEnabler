@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_hermesenabler._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>HermesEnabler2 advertises a local server via Bonjour so the HermesMac app on your Mac can manage backups, presets, and accessible files.</string>
+</dict>
+</plist>

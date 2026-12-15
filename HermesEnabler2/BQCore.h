@@ -42,9 +42,20 @@ NSString *BQCreateGestaltBackup(BOOL initial, NSString **err);
 BOOL BQImportGestaltBackup(NSData *data, NSString **identifier, NSString **err);
 NSArray<NSDictionary *> *BQListGestaltBackups(void);
 BOOL BQRestoreGestaltBackup(NSString *identifier, NSString **err);
+NSData *BQReadGestaltBackupData(NSString *identifier, NSString **err);
+BOOL BQDeleteGestaltBackup(NSString *identifier, NSString **err);
+NSData *BQReadGestaltRawData(NSString **err);
 BOOL BQInPlaceWrite(void);
 void BQSetInPlaceWrite(BOOL on);
 NSString *BQMobileGestaltPath(void);
+
+// ---- Accessible Filesystem Explorer & Editor ------------------------------
+NSArray<NSDictionary *> *BQAccessibleRoots(void);
+NSArray<NSDictionary *> *BQListDirectory(NSString *path, NSString **err);
+NSData *BQReadFileAtPath(NSString *path, NSString **err);
+BOOL BQWriteFileAtPath(NSString *path, NSData *data, NSString **err);
+BOOL BQDeleteFileAtPath(NSString *path, NSString **err);
+BOOL BQCreateDirectoryAtPath(NSString *path, NSString **err);
 
 // ---- PosterBoard -----------------------------------------------------------
 NSString *BQFindPosterBoardContainer(NSString **err);

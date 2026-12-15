@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var model = ContentModel()
+    @State private var server = WatchHTTPServer.shared
 
     var body: some View {
         NavigationStack {
@@ -25,6 +26,15 @@ struct ContentView: View {
                         }
                     }
                     Section("Utilities") {
+                        NavigationLink { RemoteServerView() } label: {
+                            HStack {
+                                Label("Mac Remote", systemImage: "laptopcomputer")
+                                Spacer()
+                                Circle()
+                                    .fill(server.isRunning ? Color.green : Color.secondary)
+                                    .frame(width: 8, height: 8)
+                            }
+                        }
                         NavigationLink { BackupView(model: model) } label: {
                             Label("MG Backups", systemImage: "archivebox")
                         }
@@ -49,8 +59,17 @@ struct ContentView: View {
                 }
             }
         }
+        .onAppear {
+            server.onRemoteMutation = {
+                model.refreshBackups()
+                model.refreshCapabilityStates()
+            }
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
+                if !server.isRunning {
+                    server.start()
+                }
                 model.refreshBackups()
                 model.refreshCapabilityStates()
             }

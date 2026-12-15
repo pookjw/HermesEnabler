@@ -6,35 +6,9 @@
 	objectVersion = 110;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		A10000000000000000000001 /* HermesEnabler2.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 4F4A2C4B30A2155900A2BFDC /* HermesEnabler2.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-/* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		A10000000000000000000002 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 741380D47735EC9F73A4976F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 4F4A2C4A30A2155900A2BFDC;
-			remoteInfo = HermesEnabler2;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		A10000000000000000000003 /* Embed Watch Content */ = {
-			isa = PBXCopyFilesBuildPhase;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
-			dstSubfolder = Product;
-			files = (
-				A10000000000000000000001 /* HermesEnabler2.app in Embed Watch Content */,
-			);
-			name = "Embed Watch Content";
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
 		4F4A2C4B30A2155900A2BFDC /* HermesEnabler2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HermesEnabler2.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000004 /* HermesCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HermesCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000000000000000000004 /* HermesMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HermesMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -43,20 +17,20 @@
 			path = HermesEnabler2;
 			sourceTree = "<group>";
 		};
-		A10000000000000000000005 /* HermesCompanion */ = {
+		B10000000000000000000005 /* HermesMac */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = HermesCompanion;
+			path = HermesMac;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A10000000000000000000008 /* Frameworks */ = {
+		AB4A60F2D13894906A6005FD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
 		};
-		AB4A60F2D13894906A6005FD /* Frameworks */ = {
+		B10000000000000000000008 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
@@ -68,7 +42,7 @@
 			isa = PBXGroup;
 			children = (
 				4F4A2C4B30A2155900A2BFDC /* HermesEnabler2.app */,
-				A10000000000000000000004 /* HermesCompanion.app */,
+				B10000000000000000000004 /* HermesMac.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -77,7 +51,7 @@
 			isa = PBXGroup;
 			children = (
 				12FD10363A484BBA28409EED /* HermesEnabler2 */,
-				A10000000000000000000005 /* HermesCompanion */,
+				B10000000000000000000005 /* HermesMac */,
 				4E43AA7141A2438207DF15DB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -103,26 +77,22 @@
 			productReference = 4F4A2C4B30A2155900A2BFDC /* HermesEnabler2.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A10000000000000000000006 /* HermesCompanion */ = {
+		B10000000000000000000006 /* HermesMac */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A1000000000000000000000A /* Build configuration list for PBXNativeTarget "HermesCompanion" */;
+			buildConfigurationList = B1000000000000000000000A /* Build configuration list for PBXNativeTarget "HermesMac" */;
 			buildPhases = (
-				A10000000000000000000007 /* Sources */,
-				A10000000000000000000008 /* Frameworks */,
-				A10000000000000000000009 /* Resources */,
-				A10000000000000000000003 /* Embed Watch Content */,
+				B10000000000000000000007 /* Sources */,
+				B10000000000000000000008 /* Frameworks */,
+				B10000000000000000000009 /* Resources */,
 			);
 			buildRules = (
 			);
-			dependencies = (
-				A1000000000000000000000B /* PBXTargetDependency */,
-			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000005 /* HermesCompanion */,
+				B10000000000000000000005 /* HermesMac */,
 			);
-			name = HermesCompanion;
-			productName = HermesCompanion;
-			productReference = A10000000000000000000004 /* HermesCompanion.app */;
+			name = HermesMac;
+			productName = HermesMac;
+			productReference = B10000000000000000000004 /* HermesMac.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -159,13 +129,13 @@
 			projectRoot = "";
 			targets = (
 				4F4A2C4A30A2155900A2BFDC /* HermesEnabler2 */,
-				A10000000000000000000006 /* HermesCompanion */,
+				B10000000000000000000006 /* HermesMac */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A10000000000000000000009 /* Resources */ = {
+		B10000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -183,27 +153,18 @@
 			files = (
 			);
 		};
-		A10000000000000000000007 /* Sources */ = {
+		B10000000000000000000007 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXTargetDependency section */
-		A1000000000000000000000B /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 4F4A2C4A30A2155900A2BFDC /* HermesEnabler2 */;
-			targetProxy = A10000000000000000000002 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin XCBuildConfiguration section */
 		809F7C3A65FB6828B13607BC /* Debug configuration for PBXProject "HermesEnabler2" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				COMPANION_BUNDLE_IDENTIFIER = com.example.HermesEnabler;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -254,11 +215,13 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MAC_BUNDLE_IDENTIFIER = com.example.HermesEnabler.mac;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				WATCH_BUNDLE_IDENTIFIER = com.example.HermesEnabler.watch;
 			};
 			name = Debug;
 		};
@@ -273,19 +236,22 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HermesEnabler2/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = HermesEnabler2;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(COMPANION_BUNDLE_IDENTIFIER)";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(COMPANION_BUNDLE_IDENTIFIER).watchkitapp";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(WATCH_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -297,49 +263,59 @@
 			};
 			name = Debug;
 		};
-		A1000000000000000000000C /* Debug configuration for PBXNativeTarget "HermesCompanion" */ = {
+		B1000000000000000000000C /* Debug configuration for PBXNativeTarget "HermesMac" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = HermesMac/HermesMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_CFBundleDisplayName = HermesEnabler;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_FILE = HermesMac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HermesMac;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(COMPANION_BUNDLE_IDENTIFIER)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MAC_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
-		A1000000000000000000000D /* Release configuration for PBXNativeTarget "HermesCompanion" */ = {
+		B1000000000000000000000D /* Release configuration for PBXNativeTarget "HermesMac" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = HermesMac/HermesMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_CFBundleDisplayName = HermesEnabler;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				INFOPLIST_FILE = HermesMac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HermesMac;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(COMPANION_BUNDLE_IDENTIFIER)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MAC_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -354,19 +330,22 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HermesEnabler2/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = HermesEnabler2;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(COMPANION_BUNDLE_IDENTIFIER)";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(COMPANION_BUNDLE_IDENTIFIER).watchkitapp";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(WATCH_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -383,7 +362,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				COMPANION_BUNDLE_IDENTIFIER = com.example.HermesEnabler;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -428,9 +406,11 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MAC_BUNDLE_IDENTIFIER = com.example.HermesEnabler.mac;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				WATCH_BUNDLE_IDENTIFIER = com.example.HermesEnabler.watch;
 			};
 			name = Release;
 		};
@@ -445,11 +425,11 @@
 			);
 			defaultConfigurationName = Release;
 		};
-		A1000000000000000000000A /* Build configuration list for PBXNativeTarget "HermesCompanion" */ = {
+		B1000000000000000000000A /* Build configuration list for PBXNativeTarget "HermesMac" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1000000000000000000000C /* Debug configuration for PBXNativeTarget "HermesCompanion" */,
-				A1000000000000000000000D /* Release configuration for PBXNativeTarget "HermesCompanion" */,
+				B1000000000000000000000C /* Debug configuration for PBXNativeTarget "HermesMac" */,
+				B1000000000000000000000D /* Release configuration for PBXNativeTarget "HermesMac" */,
 			);
 			defaultConfigurationName = Release;
 		};

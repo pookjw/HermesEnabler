@@ -923,7 +923,13 @@ NSArray<NSDictionary *> *BQListGestaltBackups(void) {
     NSFileManager *fm = [NSFileManager defaultManager];
     if (BQBackupExists()) {
         NSDictionary *attributes = [fm attributesOfItemAtPath:BQBackupPath() error:nil];
-        [result addObject:@{ @"id": @"initial", @"date": attributes[NSFileCreationDate] ?: [NSDate distantPast], @"initial": @YES }];
+        [result addObject:@{
+            @"id": @"initial",
+            @"date": attributes[NSFileCreationDate] ?: [NSDate distantPast],
+            @"size": attributes[NSFileSize] ?: @0,
+            @"initial": @YES,
+            @"kind": @"Initial"
+        }];
     }
     for (NSString *name in [fm contentsOfDirectoryAtPath:bq_backups_directory() error:nil]) {
         NSString *identifier = name.stringByDeletingPathExtension;
@@ -955,6 +961,7 @@ NSArray<NSDictionary *> *BQListGestaltBackups(void) {
         [result addObject:@{
             @"id": identifier,
             @"date": attributes[NSFileCreationDate] ?: [NSDate distantPast],
+            @"size": attributes[NSFileSize] ?: @0,
             @"initial": @NO,
             @"kind": kind
         }];
@@ -964,6 +971,75 @@ NSArray<NSDictionary *> *BQListGestaltBackups(void) {
         return [b[@"date"] compare:a[@"date"]];
     }];
     return result;
+}
+
+static NSString *bq_backup_path_for_id(NSString *identifier, NSString **err) {
+    if (![identifier isKindOfClass:[NSString class]] || identifier.length == 0) {
+        if (err) *err = NSLocalizedString(@"Invalid backup identifier.", nil);
+        return nil;
+    }
+    if ([identifier isEqualToString:@"initial"]) {
+        return BQBackupPath();
+    }
+    if ([identifier hasPrefix:@"auto-"] ||
+        [identifier hasPrefix:@"manual-"] ||
+        [identifier hasPrefix:@"external-"] ||
+        [[NSUUID alloc] initWithUUIDString:identifier]) {
+        NSString *uuid = [identifier hasPrefix:@"auto-"] ? [identifier substringFromIndex:5] :
+                         [identifier hasPrefix:@"manual-"] ? [identifier substringFromIndex:7] :
+                         [identifier hasPrefix:@"external-"] ? [identifier substringFromIndex:9] :
+                         identifier;
+        if (![[NSUUID alloc] initWithUUIDString:uuid]) {
+            if (err) *err = NSLocalizedString(@"Invalid backup identifier.", nil);
+            return nil;
+        }
+        return [bq_backups_directory() stringByAppendingPathComponent:[identifier stringByAppendingPathExtension:@"plist"]];
+    }
+    if (err) *err = NSLocalizedString(@"Invalid backup identifier.", nil);
+    return nil;
+}
+
+NSData *BQReadGestaltBackupData(NSString *identifier, NSString **err) {
+    NSString *path = bq_backup_path_for_id(identifier, err);
+    if (!path) return nil;
+    NSData *data = [NSData dataWithContentsOfFile:path];
+    if (!bq_valid_gestalt_data(data)) {
+        if (err) *err = NSLocalizedString(@"Selected backup is missing or invalid.", nil);
+        return nil;
+    }
+    return data;
+}
+
+BOOL BQDeleteGestaltBackup(NSString *identifier, NSString **err) {
+    if ([identifier isEqualToString:@"initial"]) {
+        if (err) *err = NSLocalizedString(@"The initial backup cannot be deleted.", nil);
+        return NO;
+    }
+    NSString *path = bq_backup_path_for_id(identifier, err);
+    if (!path) return NO;
+    NSError *removeError = nil;
+    if (![[NSFileManager defaultManager] removeItemAtPath:path error:&removeError]) {
+        if (err) *err = removeError.localizedDescription ?: NSLocalizedString(@"Could not delete backup.", nil);
+        return NO;
+    }
+    BQLog(@"MG backup deleted: %@", identifier);
+    return YES;
+}
+
+NSData *BQReadGestaltRawData(NSString **err) {
+    NSString *link = nil;
+    int64_t h = BQEscape(kMGCaches, &link);
+    if (h < 0) {
+        if (err) *err = bq_escape_error(h);
+        return nil;
+    }
+    NSData *data = [NSData dataWithContentsOfFile:[link stringByAppendingPathComponent:@"com.apple.MobileGestalt.plist"]];
+    BQEndEscape(h);
+    if (!data.length) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt plist missing or invalid", nil);
+        return nil;
+    }
+    return data;
 }
 
 NSString *BQMobileGestaltPath(void) {
@@ -2604,6 +2680,420 @@ BOOL BQSetOnDeviceSiri(BOOL enabled, NSString **err) {
 
 BOOL BQSetAudioIntelligence(BOOL enabled, NSString **err) {
     return bq_setMGCacheExtraKeys(@[@"rb2tKZxlj0Gm2tBmUQSLqQ"], enabled, err);
+}
+
+// ------------------------------------ Accessible Filesystem Explorer/Editor ---
+static const size_t kBQMaxReadSize = 32 * 1024 * 1024; // 32 MB cap on watchOS
+
+static NSString *bq_normalize_path(NSString *path) {
+    if (![path isKindOfClass:[NSString class]] || path.length == 0) return nil;
+    NSString *std = [path stringByStandardizingPath];
+    if (![std isAbsolutePath]) return nil;
+    return std;
+}
+
+static BOOL bq_path_has_prefix(NSString *path, NSString *root) {
+    if (!path.length || !root.length) return NO;
+    NSString *normPath = [path stringByStandardizingPath];
+    NSString *normRoot = [root stringByStandardizingPath];
+    if ([normPath isEqualToString:normRoot]) return YES;
+    NSString *prefix = [normRoot hasSuffix:@"/"] ? normRoot : [normRoot stringByAppendingString:@"/"];
+    return [normPath hasPrefix:prefix];
+}
+
+static BOOL bq_path_in_sandbox(NSString *path) {
+    NSString *home = NSHomeDirectory();
+    if (bq_path_has_prefix(path, home)) return YES;
+    if ([home hasPrefix:@"/private/"]) {
+        if (bq_path_has_prefix(path, [home substringFromIndex:8])) return YES;
+    } else if ([home hasPrefix:@"/var/"]) {
+        if (bq_path_has_prefix(path, [@"/private" stringByAppendingString:home])) return YES;
+    }
+    NSString *group = BQGroupRoot();
+    if (group.length) {
+        if (bq_path_has_prefix(path, group)) return YES;
+        if ([group hasPrefix:@"/private/"]) {
+            if (bq_path_has_prefix(path, [group substringFromIndex:8])) return YES;
+        } else if ([group hasPrefix:@"/var/"]) {
+            if (bq_path_has_prefix(path, [@"/private" stringByAppendingString:group])) return YES;
+        }
+    }
+    return NO;
+}
+
+static BOOL bq_is_mobilegestalt_path(NSString *path) {
+    NSString *mg = [BQMobileGestaltPath() stringByStandardizingPath];
+    NSString *norm = [path stringByStandardizingPath];
+    if ([norm isEqualToString:mg]) return YES;
+    if ([mg hasPrefix:@"/private/"] && [norm isEqualToString:[mg substringFromIndex:8]]) return YES;
+    return NO;
+}
+
+static BOOL bq_is_protected_delete_path(NSString *path) {
+    if (bq_is_mobilegestalt_path(path)) return YES;
+    NSString *initial = [BQBackupPath() stringByStandardizingPath];
+    NSString *norm = [path stringByStandardizingPath];
+    if ([norm isEqualToString:initial]) return YES;
+    if ([initial hasPrefix:@"/private/"] && [norm isEqualToString:[initial substringFromIndex:8]]) return YES;
+    return NO;
+}
+
+BOOL BQCheckAccess(NSString *target, BOOL writable, NSString **err) {
+    NSString *norm = bq_normalize_path(target);
+    if (!norm) {
+        if (err) *err = @"Invalid path.";
+        return NO;
+    }
+    if (bq_path_in_sandbox(norm)) {
+        int mode = writable ? (R_OK | W_OK) : R_OK;
+        if (access(norm.fileSystemRepresentation, mode) == 0) return YES;
+        if (err) *err = [NSString stringWithUTF8String:strerror(errno)];
+        return NO;
+    }
+    NSString *link = nil;
+    int64_t h = BQEscape(norm, &link);
+    if (h < 0) {
+        if (err) *err = bq_escape_error(h);
+        return NO;
+    }
+    BOOL ok = NO;
+    int mode = writable ? (R_OK | W_OK) : R_OK;
+    if (access(link.fileSystemRepresentation, mode) == 0) {
+        ok = YES;
+    } else if (err) {
+        *err = [NSString stringWithUTF8String:strerror(errno)];
+    }
+    BQEndEscape(h);
+    return ok;
+}
+
+static NSDictionary *bq_probe_root(NSString *identifier, NSString *name, NSString *path,
+                                   NSString *category, NSString *desc) {
+    NSString *norm = bq_normalize_path(path);
+    if (!norm) return nil;
+    BOOL accessible = NO;
+    BOOL writable = NO;
+    if (bq_path_in_sandbox(norm)) {
+        struct stat st;
+        if (stat(norm.fileSystemRepresentation, &st) == 0 && S_ISDIR(st.st_mode)) {
+            accessible = (access(norm.fileSystemRepresentation, R_OK) == 0);
+            writable = (access(norm.fileSystemRepresentation, W_OK) == 0);
+        }
+    } else {
+        NSString *link = nil;
+        int64_t h = BQEscape(norm, &link);
+        if (h >= 0) {
+            DIR *d = opendir(link.fileSystemRepresentation);
+            if (d) {
+                accessible = YES;
+                closedir(d);
+            }
+            writable = (access(link.fileSystemRepresentation, W_OK) == 0);
+            BQEndEscape(h);
+        }
+    }
+    return @{
+        @"id": identifier,
+        @"name": name,
+        @"path": norm,
+        @"category": category,
+        @"accessible": @(accessible),
+        @"writable": @(writable),
+        @"description": desc
+    };
+}
+
+NSArray<NSDictionary *> *BQAccessibleRoots(void) {
+    NSMutableArray<NSDictionary *> *roots = [NSMutableArray array];
+    NSArray<NSArray<NSString *> *> *candidates = @[
+        @[@"mg-caches", @"MobileGestalt Caches", kMGCaches, @"system", @"Contains com.apple.MobileGestalt.plist"],
+        @[@"mg-group", @"MobileGestalt Container", @"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache", @"system", @"MobileGestalt system group container"],
+        @[@"system-groups", @"Shared SystemGroups", @"/private/var/containers/Shared/SystemGroup", @"system", @"Shared watchOS system group containers"],
+        @[@"mobile-prefs", @"Mobile Preferences", @"/private/var/mobile/Library/Preferences", @"system", @"User & system preferences (if reachable on this build)"],
+        @[@"sys-prefs", @"System Preferences", @"/private/var/preferences", @"system", @"System configuration plists (if reachable on this build)"],
+        @[@"app-docs", @"App Documents", BQDocuments(), @"app", @"Initial backup, MGBackups, and bqtool.log"],
+        @[@"app-backups", @"MG Backups", bq_backups_directory(), @"app", @"Automatic, manual, and imported MobileGestalt backups"],
+        @[@"app-home", @"App Container", NSHomeDirectory(), @"app", @"HermesEnabler2 sandbox home directory"]
+    ];
+    for (NSArray<NSString *> *item in candidates) {
+        NSDictionary *entry = bq_probe_root(item[0], item[1], item[2], item[3], item[4]);
+        if (entry) [roots addObject:entry];
+    }
+    NSString *groupRoot = BQGroupRoot();
+    if (groupRoot.length) {
+        NSDictionary *entry = bq_probe_root(@"app-group", @"App Group Container", groupRoot, @"group",
+                                            BQGroupID() ?: @"Shared app group container");
+        if (entry) [roots addObject:entry];
+    }
+    return roots;
+}
+
+NSArray<NSDictionary *> *BQListDirectory(NSString *path, NSString **err) {
+    NSString *norm = bq_normalize_path(path);
+    if (!norm) {
+        if (err) *err = @"Invalid directory path.";
+        return nil;
+    }
+    NSString *realDir = norm;
+    int64_t h = -1;
+    BOOL escaped = NO;
+    if (!bq_path_in_sandbox(norm)) {
+        NSString *link = nil;
+        h = BQEscape(norm, &link);
+        if (h < 0) {
+            if (err) *err = bq_escape_error(h);
+            return nil;
+        }
+        realDir = link;
+        escaped = YES;
+    }
+
+    DIR *dir = opendir(realDir.fileSystemRepresentation);
+    if (!dir) {
+        int savedErrno = errno;
+        if (escaped) BQEndEscape(h);
+        if (err) *err = [NSString stringWithFormat:@"Could not open directory: %s", strerror(savedErrno)];
+        return nil;
+    }
+
+    NSMutableArray<NSDictionary *> *entries = [NSMutableArray array];
+    struct dirent *de = NULL;
+    while ((de = readdir(dir)) != NULL) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        NSString *name = [NSString stringWithUTF8String:de->d_name];
+        if (!name.length) continue;
+        NSString *logicalPath = [norm isEqualToString:@"/"]
+            ? [@"/" stringByAppendingString:name]
+            : [norm stringByAppendingPathComponent:name];
+        NSString *accessPath = [realDir stringByAppendingPathComponent:name];
+
+        struct stat lst;
+        BOOL hasLstat = (lstat(accessPath.fileSystemRepresentation, &lst) == 0);
+        struct stat st;
+        BOOL hasStat = (stat(accessPath.fileSystemRepresentation, &st) == 0);
+        BOOL isSymlink = hasLstat && S_ISLNK(lst.st_mode);
+        BOOL isDir = hasStat ? S_ISDIR(st.st_mode) : (hasLstat && S_ISDIR(lst.st_mode));
+        int64_t size = hasStat ? (int64_t)st.st_size : (hasLstat ? (int64_t)lst.st_size : 0);
+        double mtime = hasStat ? (double)st.st_mtimespec.tv_sec : (hasLstat ? (double)lst.st_mtimespec.tv_sec : 0.0);
+        mode_t mode = hasLstat ? (lst.st_mode & 07777) : 0;
+        BOOL readable = (access(accessPath.fileSystemRepresentation, R_OK) == 0);
+        BOOL writable = (access(accessPath.fileSystemRepresentation, W_OK) == 0);
+
+        NSString *symlinkTarget = @"";
+        if (isSymlink) {
+            char buf[PATH_MAX];
+            ssize_t len = readlink(accessPath.fileSystemRepresentation, buf, sizeof(buf) - 1);
+            if (len > 0) {
+                buf[len] = '\0';
+                symlinkTarget = [NSString stringWithUTF8String:buf] ?: @"";
+            }
+        }
+
+        [entries addObject:@{
+            @"name": name,
+            @"path": logicalPath,
+            @"isDirectory": @(isDir),
+            @"isSymlink": @(isSymlink),
+            @"symlinkTarget": symlinkTarget,
+            @"size": @(size),
+            @"modifiedAt": @(mtime),
+            @"readable": @(readable),
+            @"writable": @(writable),
+            @"permissions": [NSString stringWithFormat:@"%04o", (unsigned int)mode]
+        }];
+    }
+    closedir(dir);
+    if (escaped) BQEndEscape(h);
+
+    [entries sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+        BOOL aDir = [a[@"isDirectory"] boolValue];
+        BOOL bDir = [b[@"isDirectory"] boolValue];
+        if (aDir != bDir) return aDir ? NSOrderedAscending : NSOrderedDescending;
+        return [a[@"name"] localizedCaseInsensitiveCompare:b[@"name"]];
+    }];
+    return entries;
+}
+
+NSData *BQReadFileAtPath(NSString *path, NSString **err) {
+    NSString *norm = bq_normalize_path(path);
+    if (!norm || [norm isEqualToString:@"/"]) {
+        if (err) *err = @"Invalid file path.";
+        return nil;
+    }
+    NSString *accessPath = norm;
+    int64_t h = -1;
+    BOOL escaped = NO;
+    if (!bq_path_in_sandbox(norm)) {
+        NSString *parent = [norm stringByDeletingLastPathComponent];
+        NSString *leaf = [norm lastPathComponent];
+        NSString *link = nil;
+        h = BQEscape(parent, &link);
+        if (h < 0) {
+            if (err) *err = bq_escape_error(h);
+            return nil;
+        }
+        accessPath = [link stringByAppendingPathComponent:leaf];
+        escaped = YES;
+    }
+
+    struct stat st;
+    if (stat(accessPath.fileSystemRepresentation, &st) != 0) {
+        int savedErrno = errno;
+        if (escaped) BQEndEscape(h);
+        if (err) *err = [NSString stringWithFormat:@"Could not stat file: %s", strerror(savedErrno)];
+        return nil;
+    }
+    if (S_ISDIR(st.st_mode)) {
+        if (escaped) BQEndEscape(h);
+        if (err) *err = @"Path is a directory.";
+        return nil;
+    }
+    if (st.st_size < 0 || (uint64_t)st.st_size > kBQMaxReadSize) {
+        if (escaped) BQEndEscape(h);
+        if (err) *err = @"File exceeds the 32 MB remote read limit.";
+        return nil;
+    }
+
+    NSError *readError = nil;
+    NSData *data = [NSData dataWithContentsOfFile:accessPath options:0 error:&readError];
+    if (escaped) BQEndEscape(h);
+    if (!data) {
+        if (err) *err = readError.localizedDescription ?: @"Could not read file.";
+        return nil;
+    }
+    return data;
+}
+
+BOOL BQWriteFileAtPath(NSString *path, NSData *data, NSString **err) {
+    NSString *norm = bq_normalize_path(path);
+    if (!norm || [norm isEqualToString:@"/"]) {
+        if (err) *err = @"Invalid file path.";
+        return NO;
+    }
+    if (![data isKindOfClass:[NSData class]]) {
+        if (err) *err = @"Missing file data.";
+        return NO;
+    }
+    if (data.length > kBQMaxReadSize) {
+        if (err) *err = @"File exceeds the 32 MB remote write limit.";
+        return NO;
+    }
+
+    BOOL isMG = bq_is_mobilegestalt_path(norm);
+    if (isMG) {
+        if (!bq_valid_gestalt_data(data)) {
+            if (err) *err = @"Refusing to write invalid MobileGestalt plist (must contain CacheExtra and CacheData).";
+            return NO;
+        }
+        if (!bq_auto_backup(err)) return NO;
+    }
+
+    NSString *accessPath = norm;
+    int64_t h = -1;
+    BOOL escaped = NO;
+    if (!bq_path_in_sandbox(norm)) {
+        NSString *parent = [norm stringByDeletingLastPathComponent];
+        NSString *leaf = [norm lastPathComponent];
+        NSString *link = nil;
+        h = BQEscape(parent, &link);
+        if (h < 0) {
+            if (err) *err = bq_escape_error(h);
+            return NO;
+        }
+        accessPath = [link stringByAppendingPathComponent:leaf];
+        escaped = YES;
+    }
+
+    NSData *beforeWrite = isMG ? [NSData dataWithContentsOfFile:accessPath] : nil;
+    BOOL ok = bq_write_data(accessPath, data, err);
+    if (ok && isMG) {
+        NSData *check = [NSData dataWithContentsOfFile:accessPath];
+        if (![check isEqualToData:data]) {
+            ok = NO;
+            if (beforeWrite.length) {
+                NSString *rollbackErr = nil;
+                bq_write_data(accessPath, beforeWrite, &rollbackErr);
+            }
+            if (err) *err = @"Post-write verification failed for MobileGestalt.";
+        }
+    }
+    if (escaped) BQEndEscape(h);
+    if (ok) {
+        BQLog(@"File written: %@ (%lu bytes)", norm, (unsigned long)data.length);
+    }
+    return ok;
+}
+
+BOOL BQDeleteFileAtPath(NSString *path, NSString **err) {
+    NSString *norm = bq_normalize_path(path);
+    if (!norm || [norm isEqualToString:@"/"]) {
+        if (err) *err = @"Invalid file path.";
+        return NO;
+    }
+    if (bq_is_protected_delete_path(norm)) {
+        if (err) *err = @"Refusing to delete a protected critical file.";
+        return NO;
+    }
+    NSString *accessPath = norm;
+    int64_t h = -1;
+    BOOL escaped = NO;
+    if (!bq_path_in_sandbox(norm)) {
+        NSString *parent = [norm stringByDeletingLastPathComponent];
+        NSString *leaf = [norm lastPathComponent];
+        NSString *link = nil;
+        h = BQEscape(parent, &link);
+        if (h < 0) {
+            if (err) *err = bq_escape_error(h);
+            return NO;
+        }
+        accessPath = [link stringByAppendingPathComponent:leaf];
+        escaped = YES;
+    }
+
+    NSError *removeError = nil;
+    BOOL ok = [[NSFileManager defaultManager] removeItemAtPath:accessPath error:&removeError];
+    if (escaped) BQEndEscape(h);
+    if (!ok && err) {
+        *err = removeError.localizedDescription ?: @"Could not delete item.";
+    }
+    if (ok) {
+        BQLog(@"File deleted: %@", norm);
+    }
+    return ok;
+}
+
+BOOL BQCreateDirectoryAtPath(NSString *path, NSString **err) {
+    NSString *norm = bq_normalize_path(path);
+    if (!norm || [norm isEqualToString:@"/"]) {
+        if (err) *err = @"Invalid directory path.";
+        return NO;
+    }
+    NSString *accessPath = norm;
+    int64_t h = -1;
+    BOOL escaped = NO;
+    if (!bq_path_in_sandbox(norm)) {
+        NSString *parent = [norm stringByDeletingLastPathComponent];
+        NSString *leaf = [norm lastPathComponent];
+        NSString *link = nil;
+        h = BQEscape(parent, &link);
+        if (h < 0) {
+            if (err) *err = bq_escape_error(h);
+            return NO;
+        }
+        accessPath = [link stringByAppendingPathComponent:leaf];
+        escaped = YES;
+    }
+
+    NSError *dirError = nil;
+    BOOL ok = [[NSFileManager defaultManager] createDirectoryAtPath:accessPath
+                                        withIntermediateDirectories:YES
+                                                         attributes:nil
+                                                              error:&dirError];
+    if (escaped) BQEndEscape(h);
+    if (!ok && err) {
+        *err = dirError.localizedDescription ?: @"Could not create directory.";
+    }
+    return ok;
 }
 
 // NeoSpring from Gester, with UIKit and WebKit accessed dynamically on watchOS.
