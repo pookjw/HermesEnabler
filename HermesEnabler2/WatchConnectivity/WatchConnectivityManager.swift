@@ -5,12 +5,22 @@
 //
 
 import Foundation
+import Combine
 import WatchKit
 import WatchConnectivity
 import Darwin
 import CryptoKit
 
-final class WatchConnectivityManager: NSObject, WCSessionDelegate {
+final class WatchConnectivityManager: NSObject, WCSessionDelegate, ObservableObject {
+    @Published private(set) var faceSyncStatus: (status: String, date: Date)?
+
+    func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        guard let info = applicationContext["faceSync"] as? [String: Any],
+              let status = info["status"] as? String, let date = info["date"] as? Date else { return }
+        DispatchQueue.main.async {
+            self.faceSyncStatus = (status, date)
+        }
+    }
 
     static let shared = WatchConnectivityManager()
 
@@ -107,6 +117,7 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
         }
 
         if activationState == .activated {
+            self.session(session, didReceiveApplicationContext: session.receivedApplicationContext)
             sendDeviceInformation()
 
             if BQBackupExists() {

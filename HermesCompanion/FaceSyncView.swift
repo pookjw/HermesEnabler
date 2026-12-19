@@ -21,9 +21,9 @@ struct WaitingForWatchView: View {
             VStack(spacing: 12) {
                 Image(systemName: "applewatch")
                     .font(.system(size: 40))
-                Text("Waiting for Apple Watch Information")
+                Text("Waiting for Your Apple Watch")
                     .font(.headline)
-                Text("Open HermesEnabler on your Apple Watch once so the phone app can read its watchOS build.")
+                Text("Open HermesEnabler2 on your Apple Watch. This screen will update automatically.")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
@@ -73,7 +73,7 @@ struct FaceSyncView: View {
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
-                    .accessibilityLabel("Retest hotd0g")
+                    .accessibilityLabel("Check compatibility again")
                     .disabled(probeState == .testing)
                 }
             }
@@ -81,7 +81,7 @@ struct FaceSyncView: View {
         .task {
             runProbe()
         }
-        .alert("HermesEnabler", isPresented: $showingAlert) {
+        .alert("Hermès Watch Faces", isPresented: $showingAlert) {
             Button("OK", role: .cancel) { }
         } message: {
             Text(alertMessage)
@@ -95,26 +95,25 @@ struct FaceSyncView: View {
             case .testing:
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text("Testing hotd0g availability on this iPhone…")
+                    Text("Checking if this iPhone can sync watch faces…")
                 }
             case .available(let report):
-                Label("hotd0g is available", systemImage: "checkmark.shield")
+                Label("Ready to Sync", systemImage: "checkmark.circle")
                     .font(.headline)
-                Text(report)
+                Text("You can add or remove Hermès faces from this iPhone. Faubourg Party (2025) will be selected when you add them.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Text("This watchOS build cannot use the MobileGestalt path. Use the face-sync controls below instead. Afterward, restart nanotimekitcompaniond or reboot the iPhone, then keep the watch near and unlocked.")
+                Text("Syncing is experimental. If a face freezes or the screen goes black, choose another face in the Watch app on your iPhone.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                diagnostics(report)
             case .unavailable(let report):
-                Label("hotd0g is not available", systemImage: "xmark.shield")
+                Label("Sync Unavailable", systemImage: "exclamationmark.circle")
                     .font(.headline)
-                Text(report)
+                Text("This iPhone can’t sync Hermès faces right now. Check that iCloud Drive is on, then tap the refresh button to try again.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Text("This watchOS build is not supported by MobileGestalt, and this iPhone cannot use the face-sync fallback.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                diagnostics(report)
             }
         }
         .padding(18)
@@ -123,6 +122,15 @@ struct FaceSyncView: View {
             Color(uiColor: .secondarySystemGroupedBackground),
             in: RoundedRectangle(cornerRadius: 20)
         )
+    }
+
+    private func diagnostics(_ report: String) -> some View {
+        DisclosureGroup("Technical Details") {
+            Text(verbatim: report)
+                .textSelection(.enabled)
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
     }
 
     private var actionButtons: some View {
@@ -135,7 +143,7 @@ struct FaceSyncView: View {
                         ProgressView()
                             .tint(.white)
                     }
-                    Label("Enable All Hermès Faces", systemImage: "sparkles")
+                    Label("Add Hermès Faces", systemImage: "sparkles")
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 5)
@@ -152,7 +160,7 @@ struct FaceSyncView: View {
                         ProgressView()
                             .tint(.white)
                     }
-                    Label("Disable Hermès Faces", systemImage: "xmark.circle")
+                    Label("Remove Hermès Faces", systemImage: "xmark.circle")
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 5)
@@ -165,6 +173,7 @@ struct FaceSyncView: View {
 
     private func runProbe() {
         probeState = .testing
+        watchManager.reportFaceSyncAvailability(nil)
         DispatchQueue.global(qos: .userInitiated).async {
             let available = HFSHotd0gProbe() == 1
             var report = "No probe report."
@@ -176,6 +185,7 @@ struct FaceSyncView: View {
             }
             DispatchQueue.main.async {
                 probeState = available ? .available(report) : .unavailable(report)
+                watchManager.reportFaceSyncAvailability(available)
             }
         }
     }
@@ -184,7 +194,7 @@ struct FaceSyncView: View {
         guard !isEnablingFaces && !isDisablingFaces else { return }
         isEnablingFaces = true
         DispatchQueue.global(qos: .userInitiated).async {
-            var message = "Unknown error."
+            var message = "We couldn’t confirm whether the faces were added. Check My Faces in the Watch app."
             if let ptr = HFSEnableAllHermesFacesUTF8() {
                 message = String(cString: ptr)
                 free(ptr)
@@ -200,7 +210,7 @@ struct FaceSyncView: View {
         guard !isEnablingFaces && !isDisablingFaces else { return }
         isDisablingFaces = true
         DispatchQueue.global(qos: .userInitiated).async {
-            var message = "Unknown error."
+            var message = "We couldn’t confirm whether the faces were removed. Check My Faces in the Watch app."
             if let ptr = HFSDisableAllHermesFacesUTF8() {
                 message = String(cString: ptr)
                 free(ptr)

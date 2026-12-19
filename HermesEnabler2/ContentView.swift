@@ -5,7 +5,7 @@ struct ContentView: View {
         if WatchBuildSupport.isCurrentBuildSupported {
             SupportedContentView()
         } else {
-            UnsupportedWatchOSView()
+            ContinueOnPhoneView()
         }
     }
 }

@@ -29,21 +29,36 @@ enum WatchBuildSupport {
     }
 }
 
-struct UnsupportedWatchOSView: View {
+struct ContinueOnPhoneView: View {
+    @ObservedObject private var manager = WatchConnectivityManager.shared
+
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "applewatch")
-                .font(.system(size: 40))
-            Text("Unsupported watchOS Build")
-                .font(.headline)
-            Text("Check HermesEnabler on your paired iPhone for options for this watchOS version.")
+        TimelineView(.periodic(from: .now, by: 60)) { timeline in
+            ScrollView {
+                VStack(spacing: 10) {
+                    Image(systemName: "iphone").font(.largeTitle)
+                    if let result = manager.faceSyncStatus,
+                       abs(timeline.date.timeIntervalSince(result.date)) < 300 {
+                        switch result.status {
+                        case "ready":
+                            Text("Ready to Sync").font(.headline)
+                            Text("Open HermesEnabler on your iPhone to add or remove Hermès faces.")
+                        case "unavailable":
+                            Text("Sync Unavailable").font(.headline)
+                            Text("Open HermesEnabler on your iPhone to check the details and try again.")
+                        default:
+                            Text("Checking Compatibility").font(.headline)
+                            Text("Keep HermesEnabler open on your iPhone.")
+                        }
+                    } else {
+                        Text("Continue on iPhone").font(.headline)
+                        Text("Open HermesEnabler on your iPhone to see if you can sync Hermès faces.")
+                    }
+                }
                 .font(.footnote)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-            Text(WatchBuildSupport.currentBuild)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                .padding(.horizontal)
+            }
         }
-        .padding()
     }
 }

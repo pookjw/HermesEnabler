@@ -527,11 +527,11 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         }
         NSString *perDeviceStores = [kHFSRoot stringByAppendingPathComponent:@"CollectionStores/PerDeviceStores"];
         if (!HFSGrantPath(perDeviceStores)) {
-            return @"Could not open the NanoTimeKit face store on this iPhone.";
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
         NSString *watchUUID = HFSFindWatchUUID(perDeviceStores);
         if (!watchUUID) {
-            return @"No paired Apple Watch face store was found. Pair the watch, open the Apple Watch app once so the face library is initialized, then try again.";
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
         NSString *libBase = [[perDeviceStores stringByAppendingPathComponent:watchUUID] stringByAppendingPathComponent:@"LibraryFaces"];
         NSString *syncDir = [[kHFSRoot stringByAppendingPathComponent:@"Sync"] stringByAppendingPathComponent:watchUUID];
@@ -541,7 +541,7 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         BOOL gPayloads = HFSGrantPath(msgPayloads);
         HFSLog(@"watchUUID=%@ lib=%d sync=%d payloads=%d", watchUUID, gLib, gSync, gPayloads);
         if (!gLib || !gSync || !gPayloads) {
-            return [NSString stringWithFormat:@"Could not open the watch face store (lib=%d sync=%d payloads=%d).", gLib, gSync, gPayloads];
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
 
         NSArray<NSDictionary *> *faces = @[
@@ -563,7 +563,7 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         NSMutableArray *manifest = md.length ? [[NSPropertyListSerialization propertyListWithData:md options:NSPropertyListMutableContainers format:NULL error:nil] mutableCopy] : nil;
         if (![manifest isKindOfClass:[NSMutableArray class]]) {
             HFSLog(@"manifest read failed path=%@ errno=%d", manifestPath, errno);
-            return @"Could not read the watch face library manifest. Open the Apple Watch app on the iPhone once so it syncs with the watch, then try again.";
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
         NSString *seqPath = [libBase stringByAppendingPathComponent:@"sequence-id.string"];
         long seq = [[NSString stringWithContentsOfFile:seqPath encoding:NSUTF8StringEncoding error:nil] longLongValue];
@@ -611,9 +611,9 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         if (!changed) {
             if (seq <= statusSeq) {
                 HFSLog(@"already enabled and synced (seq=%ld statusSeq=%ld)", seq, statusSeq);
-                return [NSString stringWithFormat:@"Both Hermès faces are already installed and active.\nSelected: %@\nStore sequence: %ld", targetUUID, seq];
+            return @"Hermès faces are already in your collection. Open the Watch app to see them under My Faces.";
             }
-            return [NSString stringWithFormat:@"Both Hermès faces are installed and waiting for the watch to sync (store seq %ld, synced seq %ld).\nRestart nanotimekitcompaniond with scripts/reload_nanotimekitcompaniond.sh, then open the Watch app.", seq, statusSeq];
+            return @"Your Apple Watch hasn’t synced yet. Restart your iPhone, then open the Watch app with your Apple Watch nearby and unlocked.";
         }
 
         seq += 1;
@@ -661,13 +661,8 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         HFSLog(@"added=%lu seq=%ld selected=%@ newMsgs=%lu totalMsgs=%lu outgoingWrite=%d problems=%@",
                (unsigned long)added.count, seq, targetUUID, (unsigned long)(msgs.count - preexisting), (unsigned long)msgs.count, ow, problems);
 
-        NSString *targetName = targetUUID;
-        for (NSDictionary *f in faces) if ([f[@"uuid"] isEqualToString:targetUUID]) targetName = f[@"name"];
-        NSMutableString *result = [NSMutableString stringWithFormat:
-            @"Hermès faces queued (%lu added, store sequence %ld).\nSelected: %@\nSync messages queued: %lu\n\nNext: restart nanotimekitcompaniond (scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>), then open the Watch app on the iPhone.",
-            (unsigned long)added.count, seq, targetName, (unsigned long)(msgs.count - preexisting)];
-        if (problems.count) [result appendFormat:@"\nWarnings: %@", [problems componentsJoinedByString:@"; "]];
-        return result;
+        if (problems.count) return @"Some changes may be incomplete. Open the Watch app to check My Faces. If your watch stops responding, choose another face from your iPhone.";
+        return @"Your Hermès faces are ready to sync. Restart your iPhone, then open the Watch app with your Apple Watch nearby and unlocked.";
     }
 }
 
@@ -716,11 +711,11 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
         }
         NSString *perDeviceStores = [kHFSRoot stringByAppendingPathComponent:@"CollectionStores/PerDeviceStores"];
         if (!HFSGrantPath(perDeviceStores)) {
-            return @"Could not open the NanoTimeKit face store on this iPhone.";
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
         NSString *watchUUID = HFSFindWatchUUID(perDeviceStores);
         if (!watchUUID) {
-            return @"No paired Apple Watch face store was found.";
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
         NSString *libBase = [[perDeviceStores stringByAppendingPathComponent:watchUUID] stringByAppendingPathComponent:@"LibraryFaces"];
         NSString *syncDir = [[kHFSRoot stringByAppendingPathComponent:@"Sync"] stringByAppendingPathComponent:watchUUID];
@@ -730,7 +725,7 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
         BOOL gPayloads = HFSGrantPath(msgPayloads);
         HFSLog(@"watchUUID=%@ lib=%d sync=%d payloads=%d", watchUUID, gLib, gSync, gPayloads);
         if (!gLib || !gSync || !gPayloads) {
-            return [NSString stringWithFormat:@"Could not open the watch face store (lib=%d sync=%d payloads=%d).", gLib, gSync, gPayloads];
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
 
         NSString *manifestPath = [libBase stringByAppendingPathComponent:@"manifest.plist"];
@@ -738,7 +733,7 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
         NSMutableArray *manifest = md.length ? [[NSPropertyListSerialization propertyListWithData:md options:NSPropertyListMutableContainers format:NULL error:nil] mutableCopy] : nil;
         if (![manifest isKindOfClass:[NSMutableArray class]]) {
             HFSLog(@"manifest read failed path=%@ errno=%d", manifestPath, errno);
-            return @"Could not read the watch face library manifest.";
+            return @"We couldn’t load your watch faces. Make sure your Apple Watch is paired, then open the Watch app on your iPhone and try again.";
         }
         NSString *seqPath = [libBase stringByAppendingPathComponent:@"sequence-id.string"];
         long seq = [[NSString stringWithContentsOfFile:seqPath encoding:NSUTF8StringEncoding error:nil] longLongValue];
@@ -779,7 +774,7 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
         BOOL changed = removedUUIDs.count > 0 || selectionChange;
         if (!changed) {
             HFSLog(@"nothing to disable (removed=0 selected=%@)", curSelected);
-            return [NSString stringWithFormat:@"No forced Hermès faces were found in the phone face store.\nSelected: %@\nIf the watch is stuck, change to another face in the Apple Watch app.", curSelected ?: @"(unknown)"];
+            return @"There are no Hermès faces to remove from this iPhone. If your watch still shows one, choose another face in the Watch app.";
         }
 
         NSFileManager *fm = [NSFileManager defaultManager];
@@ -852,12 +847,8 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
                (unsigned long)removedUUIDs.count, (unsigned long)dropped, seq, safeUUID,
                (unsigned long)queuedSelect, (unsigned long)msgs.count, ow, problems);
 
-        NSMutableString *result = [NSMutableString stringWithFormat:
-            @"Hermès faces disabled (%lu removed, store sequence %ld).\nSelected: %@\nSelectFace queued: %@\nPending Hermès messages dropped: %lu\n\nNext: restart nanotimekitcompaniond (scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>) or reboot the iPhone, then keep the watch near and unlocked. If the watch still shows the Hermès face, change to another face in the Apple Watch app.",
-            (unsigned long)removedUUIDs.count, seq, safeUUID ?: @"(none)",
-            queuedSelect ? @"yes" : @"no", (unsigned long)dropped];
-        if (problems.count) [result appendFormat:@"\nWarnings: %@", [problems componentsJoinedByString:@"; "]];
-        return result;
+        if (problems.count) return @"Some changes may be incomplete. Open the Watch app to check My Faces. If your watch stops responding, choose another face from your iPhone.";
+        return @"Your changes are ready to sync. Restart your iPhone, then open the Watch app with your Apple Watch nearby and unlocked. If a Hermès face still appears, choose another face in the Watch app.";
     }
 }
 
