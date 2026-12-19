@@ -4,71 +4,88 @@
 
 ![](image.png)
 
-> Supported on watchOS 27.0 through 27.3 beta 1.
-> If you’re using an unsupported watchOS version, use [Clocky](https://github.com/pookjw/Clocky).
+HermesEnabler supports only **watchOS 27.0–27.3 beta 1** on Apple Watch or **iOS 17.0–27.3 and iOS 27.4 beta 1** on iPhone. If neither device runs a supported version, try [Clocky](https://github.com/pookjw/Clocky).
 
-> **watchOS 27.3 (24S310) experimental face-sync path:** the MobileGestalt cache
-> write is blocked on 27.3 release, so the original unlock reports
-> "MobileGestalt Access Failed". On this build the two modern Hermès face bundles
-> (Faubourg Party 2025 and Fathom and Wonder 2026) can be installed via the
-> watch-face sync path instead: tap **Enable All Hermès Faces** in HermesCompanion
-> and reload `nanotimekitcompaniond` with
-> `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>`. Only the 2025 face
-> renders reliably; the 2026 face crashes ClockFace on 27.3 and the five older
-> Hermès bundle faces render black. See [docs/watchos-27.3.md](docs/watchos-27.3.md)
-> for details, requirements, and the reverse-engineering notes.
+## Guide ([hotd0g-capable](https://github.com/lostfnm/hotd0g) iOS devices) - Experimental
 
-## Installation
+If your watch asks you to continue on your iPhone, follow this guide to sync Hermès faces. This feature is experimental.
 
-### macOS
+**Supported iOS versions:** iOS 17.0–27.3 and iOS 27.4 beta 1
 
-On macOS you can install the prebuilt IPA with Sideloadly or build the app directly with Xcode. Either way, the iPhone must be paired with the target Apple Watch, and the Watch must run a supported watchOS version.
+**Which faces work?** On watchOS 27.3 (24S310), only **Faubourg Party (2025)** has been reported to display correctly. The 2026 edition can crash the watch face, and five older faces show a black screen. The 2025 edition also crashed during testing on watchOS 27.3 beta 1. Use this feature only if you can recover your watch.
 
-#### Install the IPA
+### 1. What you need
+
+- A paired Apple Watch and iPhone.
+- **iCloud Drive** enabled on the iPhone. Open **Settings → [your name] → iCloud → iCloud Drive** (or the Files app settings on newer iOS) and turn it on; open the **Files** app once.
+- A Mac or Windows PC with internet access, a USB cable for the iPhone, and your Apple ID.
+
+### 2. Install HermesEnabler on the iPhone and Watch
 
 1. Download the IPA from [Releases](https://github.com/pookjw/HermesEnabler/releases).
-2. Install [Sideloadly](https://sideloadly.io) on your Mac, connect your iPhone with a cable, and select it in Sideloadly.
-3. Drag the IPA into Sideloadly and enter your Apple ID. Turn off **Use automatic bundle ID**, set a fixed Bundle Identifier, and start signing.
-4. On the iPhone, open **Settings → General → VPN & Device Management** and trust your developer certificate.
-5. On the iPhone, open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm.
-6. On the iPhone, open the **Watch** app, go to **My Watch → Apps**, and install **HermesEnabler2** on the Watch.
-7. On the Apple Watch, open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm. If the option is not shown, install the Watch app first and check again.
-8. Open **HermesEnabler2** on your Apple Watch and follow the steps in the app.
+2. Install it with Sideloadly on macOS or WatchBridge on Windows:
+   - **macOS:** install [Sideloadly](https://sideloadly.io), connect the iPhone, drag in the IPA, enter your Apple ID, turn off **Use automatic bundle ID**, set a fixed Bundle Identifier, and sign.
+   - **Windows:** install **Apple Mobile Device Service**, connect the paired iPhone, download and run [WatchBridge](https://github.com/AdminZachary/iloader-for-windows/releases/latest), pair the Watch, request **Developer Mode**, sign in with your Apple ID, select the IPA, and install.
+3. On the iPhone, trust your developer certificate under **Settings → General → VPN & Device Management**, then turn on **Settings → Privacy & Security → Developer Mode** and restart the iPhone.
+4. Open the **Watch** app on the iPhone, go to **My Watch → Apps**, and install **HermesEnabler2** on the Watch.
+5. On the Watch, open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm.
 
-#### Build with Xcode
+If you build from source with Xcode instead: open [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj), select your Apple Watch, click **Run**, and follow the on-screen steps on the Watch. Keep the same Bundle Identifier and Apple ID for future updates.
 
-1. Open [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj) in Xcode.
-2. Select your Apple Watch as the run destination and click **Run**.
-3. Open **HermesEnabler2** on your Apple Watch and follow the steps in the app.
+### 3. Enable the faces with HermesEnabler on the iPhone
 
-### Windows
+1. Keep the paired Watch near the iPhone, unlocked, and open **HermesEnabler** on the iPhone.
+2. Wait for the iPhone app to show **Checking if this iPhone can sync watch faces…**. If it shows **Ready to Sync**, continue. If it shows **Sync Unavailable**, this path cannot be used on this iPhone; restart the iPhone and retry, or use [Clocky](https://github.com/pookjw/Clocky).
+3. Tap **Add Hermès Faces** and read the alert. The app adds the two Hermès entries to the iPhone's watch-face store and queues the sync messages; the default selected face is **Hermès – Faubourg Party (2025)**.
+4. Restart the iPhone's companion service. The easiest way for most users is to restart the iPhone, unlock it, and open the **Watch** app once. If you have a Mac connected to the iPhone, you can instead run `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` from the repository.
+5. Keep the Watch near the unlocked iPhone and wake it. The Watch should switch to **Hermès – Faubourg Party (2025)**. If it does not, open the Watch app on the iPhone for a few seconds and wake the Watch again.
+6. If the Watch face crashes or shows black, open the **Watch** app on the iPhone and choose another face in **My Faces** / Face Gallery. You can also remove the Hermès entries from the face gallery there.
 
-Windows uses [WatchBridge](https://github.com/AdminZachary/iloader-for-windows), a community tool that prepares Developer Mode and installs an IPA containing both an iPhone host app and a Watch app. It is not affiliated with Apple or with this project.
+### 4. Undo the face-sync changes
 
-1. Install **Apple Mobile Device Service** by installing [iTunes](https://www.apple.com/itunes/) or the **Apple Devices** app from the Microsoft Store. WatchBridge needs it for USB and Wi-Fi communication. WebView2 is built into Windows 11.
-2. Make sure your iPhone is paired with the target Apple Watch. WatchBridge supports only one paired Watch at a time; if more than one is paired, the preparation step stops instead of guessing.
-3. Download `watchbridge-windows.zip` from [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest), extract it, and run `WatchBridge.exe`. The executable is unsigned, so Windows SmartScreen may warn on first launch.
-4. Download the IPA from [Releases](https://github.com/pookjw/HermesEnabler/releases). Use the original IPA that contains both the iPhone host and the `Watch/*.app`; Watch-only packages are not supported.
-5. Connect the paired iPhone over USB and select it in WatchBridge.
-6. Pair the Watch and confirm the trust prompt on the Watch. Request the **Developer Mode** switch, then on the Watch open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm. Return to WatchBridge and click **Check again**. WatchBridge does not enable Developer Mode or restart the Watch for you.
-7. Sign in with your Apple ID, select the HermesEnabler2 IPA, and start signing and installation. WatchBridge installs the iPhone host app first, then the Watch app.
-8. Open **HermesEnabler2** on your Apple Watch and follow the steps in the app.
+1. Open **HermesEnabler** on the iPhone and tap **Remove Hermès Faces**.
+2. Restart the iPhone and open the **Watch** app once (or run `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` on a Mac).
+3. If the Watch still shows a Hermès face, choose another face in the Apple Watch app.
 
-> Developer-mode preparation requires a USB connection. After pairing over USB once, installs and renewals can use Wi-Fi.
+## Guide (watchOS 27.0~27.3 beta 1)
 
-## Cautions
+Enable Hermès faces directly on your Apple Watch. Check your watchOS version in **Settings → General → About**.
 
-- watchOS 26 is not supported.
-- In Sideloadly, disable **Use automatic bundle ID** and use a fixed Bundle Identifier. Keep the same Bundle Identifier and Apple ID for every update so the app can retain its existing data and backup.
-- If the iPhone app installs but the Watch app does not appear, check the Sideloadly log for `Watch apps will be stripped from the IPA`. This means the embedded Watch app was removed; installing the iPhone app alone will not install it. Use Xcode to install the Watch app.
-- Before deleting the app, always restore your MobileGestalt backup through the HermesEnabler2 app.
+### 1. What you need
 
-## Agent skills marketplace
+- A paired Apple Watch and iPhone.
+- A Mac or Windows PC with internet access, a USB cable for the iPhone, and your Apple ID.
+- The IPA file from [Releases](https://github.com/pookjw/HermesEnabler/releases).
 
-This repository ships an agent-agnostic skills marketplace for HermesEnabler (build, sign/install, troubleshoot, contribute). Point a compatible coding agent at [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) and enable the `hermes-enabler` plugin. Claude Code and Codex can consume the same plugin via their optional manifests under `plugins/hermes-enabler/`; there is no MCP server.
+### 2. Install the app from Releases
+
+**On a Mac (Sideloadly):**
+
+1. Install [Sideloadly](https://sideloadly.io) and connect the iPhone with a cable.
+2. Drag the downloaded IPA into Sideloadly, enter your Apple ID, turn off **Use automatic bundle ID**, set a fixed Bundle Identifier (for example `com.yourname.HermesEnabler`), and start signing.
+3. On the iPhone, open **Settings → General → VPN & Device Management**, trust your developer certificate, then turn on **Settings → Privacy & Security → Developer Mode** and restart the iPhone.
+4. Open the **Watch** app on the iPhone, go to **My Watch → Apps**, and install **HermesEnabler2** on the Watch.
+5. On the Watch, open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm.
+
+**On Windows (WatchBridge):**
+
+1. Install **Apple Mobile Device Service** (with [iTunes](https://www.apple.com/itunes/) or the **Apple Devices** app from Microsoft Store).
+2. Download and extract `watchbridge-windows.zip` from [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest), then run `WatchBridge.exe`. Connect the paired iPhone over USB and select it.
+3. Pair the Watch, confirm the trust prompt, request the **Developer Mode** switch, and on the Watch open **Settings → Privacy & Security → Developer Mode**, turn it on, restart, and confirm. Return to WatchBridge and click **Check again**.
+4. Sign in with your Apple ID, select the HermesEnabler2 IPA, and complete signing and installation. WatchBridge installs the iPhone app first and then the Watch app. Open **HermesEnabler2** on the Watch afterward.
+
+If you build from source with Xcode instead: open [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj), select your Apple Watch, click **Run**, and follow the on-screen steps on the Watch. Keep the same Bundle Identifier and Apple ID for future updates so your backup is preserved.
+
+### 3. Use HermesEnabler2 on the Watch
+
+1. Open **HermesEnabler2** on the Watch. The first screen asks you to create an initial MobileGestalt backup; tap **Create Initial Backup**. Keep this backup safe.
+2. Open **Watch Faces**, turn on the Hermès / face options you want, and confirm the prompts. The app may ask you to restart the Watch or Carousel when finished.
+3. If a face does not appear immediately, restart the Watch and check the face gallery again.
+
+> **Before deleting the app**, open **MG Backups** in HermesEnabler2 on your watch and restore your original MobileGestalt backup.
 
 ## Credits
 
-This project incorporates code from [Gester](https://github.com/sasobhabha/Gester).
-
-Use at your own risk.
+- [Gester](https://github.com/sasobhabha/Gester)
+- [hotd0g](https://github.com/lostfnm/hotd0g)
+- [worse_query](https://github.com/forcequitOS/worse_query)

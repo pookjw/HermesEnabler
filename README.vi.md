@@ -4,56 +4,88 @@
 
 ![](image.png)
 
-> Hỗ trợ watchOS 27.0 đến 27.3 beta 1.
-> Nếu bạn đang sử dụng phiên bản watchOS không được hỗ trợ, hãy dùng [Clocky](https://github.com/pookjw/Clocky).
+HermesEnabler chỉ hỗ trợ **watchOS 27.0–27.3 beta 1** trên Apple Watch và **iOS 17.0–27.3 cùng iOS 27.4 beta 1** trên iPhone. Nếu cả hai thiết bị đều dùng phiên bản ngoài phạm vi hỗ trợ, hãy thử [Clocky](https://github.com/pookjw/Clocky).
 
-## Cài đặt
+## Hướng dẫn (thiết bị iOS [hỗ trợ hotd0g](https://github.com/lostfnm/hotd0g)) - Thử nghiệm
 
-### macOS
+Nếu Apple Watch yêu cầu bạn tiếp tục trên iPhone, hãy làm theo hướng dẫn này để đồng bộ mặt đồng hồ Hermès. Đây là tính năng thử nghiệm.
 
-Trên macOS, bạn có thể cài đặt file IPA dựng sẵn bằng Sideloadly hoặc tự build ứng dụng trực tiếp bằng Xcode. Dù dùng cách nào, iPhone cũng phải được ghép đôi với Apple Watch cần cài đặt và Apple Watch phải chạy phiên bản watchOS được hỗ trợ.
+**Phiên bản iOS được hỗ trợ:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-#### Cài đặt IPA
+**Giới hạn quan trọng:** đường này hiện nhắm tới tuyến đồng bộ mặt đồng hồ của watchOS 27.3 chính thức (24S310). Trên 24S310, chỉ mặt **Hermès – Faubourg Party (2025)** được báo cáo hiển thị đúng. Mặt 2026 làm `ClockFace` bị crash, năm mặt Hermès cũ hiển thị màn hình đen, và trong quá trình thử nghiệm cũng quan sát thấy crash khi chọn mặt 2025 trên watchOS 27.3 beta 1 (24S5284h). Chế độ này không có giao diện sao lưu MobileGestalt. Chỉ dùng trên Watch có thể khôi phục.
 
-1. Tải IPA từ trang [Releases](https://github.com/pookjw/HermesEnabler/releases).
-2. Cài đặt [Sideloadly](https://sideloadly.io) trên máy Mac, kết nối iPhone bằng cáp rồi chọn thiết bị trong Sideloadly.
-3. Kéo IPA vào Sideloadly và nhập Apple ID của bạn. Tắt **Use automatic bundle ID**, đặt một Bundle Identifier cố định rồi bắt đầu ký.
-4. Trên iPhone, mở **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị** rồi tin cậy chứng nhận nhà phát triển của bạn.
-5. Trên iPhone, mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật chế độ này, khởi động lại rồi xác nhận.
-6. Trên iPhone, mở ứng dụng **Watch**, vào **Đồng hồ của tôi → Ứng dụng** rồi cài đặt **HermesEnabler2** trên Apple Watch.
-7. Trên Apple Watch, mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật chế độ này, khởi động lại rồi xác nhận. Nếu tùy chọn không xuất hiện, hãy cài đặt ứng dụng Watch trước rồi kiểm tra lại.
-8. Mở **HermesEnabler2** trên Apple Watch và làm theo các bước trong ứng dụng.
+### 1. Bạn cần gì
 
-#### Build bằng Xcode
+- Apple Watch và iPhone đã ghép đôi.
+- **iCloud Drive** đã được bật trên iPhone. Mở **Cài đặt → [tên bạn] → iCloud → iCloud Drive** (hoặc cài đặt ứng dụng Tệp trên iOS mới hơn) và bật lên; mở ứng dụng **Tệp** một lần.
+- Máy Mac hoặc PC Windows có kết nối mạng, cáp USB cho iPhone và Apple ID của bạn.
 
-1. Mở [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj) trong Xcode.
-2. Chọn Apple Watch của bạn làm đích chạy rồi nhấn **Run**.
-3. Mở **HermesEnabler2** trên Apple Watch và làm theo các bước trong ứng dụng.
+### 2. Cài HermesEnabler trên iPhone và Watch
 
-### Windows
+1. Tải IPA từ [Releases](https://github.com/pookjw/HermesEnabler/releases).
+2. Cài bằng Sideloadly trên macOS hoặc WatchBridge trên Windows:
+   - **macOS:** cài [Sideloadly](https://sideloadly.io), kết nối iPhone, kéo IPA vào, nhập Apple ID, tắt **Use automatic bundle ID**, đặt Bundle Identifier cố định và ký.
+   - **Windows:** cài **Apple Mobile Device Service**, kết nối iPhone đã ghép nối, tải và chạy [WatchBridge](https://github.com/AdminZachary/iloader-for-windows/releases/latest), ghép nối Watch, yêu cầu **Developer Mode**, đăng nhập Apple ID, chọn IPA và cài đặt.
+3. Trên iPhone, tin cậy chứng chỉ nhà phát triển trong **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị**, sau đó bật **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển** và khởi động lại iPhone.
+4. Trên iPhone, mở ứng dụng **Watch**, vào **Watch của tôi → Ứng dụng** và cài **HermesEnabler2** lên Watch.
+5. Trên Watch, mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên, khởi động lại và xác nhận.
 
-Trên Windows, dự án sử dụng [WatchBridge](https://github.com/AdminZachary/iloader-for-windows), một công cụ cộng đồng dùng để chuẩn bị Chế độ nhà phát triển và cài đặt IPA chứa cả ứng dụng chủ trên iPhone lẫn ứng dụng Watch. Công cụ này không liên kết với Apple hoặc dự án này.
+Nếu bạn tự biên dịch bằng Xcode: mở [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj), chọn Apple Watch, nhấn **Run** và làm theo hướng dẫn trên Watch. Giữ nguyên Bundle Identifier và Apple ID khi cập nhật.
 
-1. Cài đặt **Apple Mobile Device Service** bằng cách cài [iTunes](https://www.apple.com/itunes/) hoặc ứng dụng **Apple Devices** từ Microsoft Store. WatchBridge cần dịch vụ này để giao tiếp qua USB và Wi-Fi. WebView2 được tích hợp sẵn trong Windows 11.
-2. Đảm bảo iPhone của bạn đã được ghép đôi với Apple Watch cần cài đặt. WatchBridge chỉ hỗ trợ một Apple Watch đã ghép đôi tại một thời điểm; nếu có nhiều hơn một Apple Watch được ghép đôi, bước chuẩn bị sẽ dừng thay vì tự chọn thiết bị.
-3. Tải `watchbridge-windows.zip` từ trang [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest), giải nén rồi chạy `WatchBridge.exe`. File thực thi này chưa được ký nên Windows SmartScreen có thể hiển thị cảnh báo trong lần khởi chạy đầu tiên.
-4. Tải IPA từ trang [Releases](https://github.com/pookjw/HermesEnabler/releases). Hãy dùng IPA gốc chứa cả ứng dụng chủ trên iPhone và `Watch/*.app`; các gói chỉ chứa ứng dụng Watch không được hỗ trợ.
-5. Kết nối iPhone đã ghép đôi qua USB rồi chọn thiết bị trong WatchBridge.
-6. Ghép đôi Apple Watch và xác nhận lời nhắc tin cậy trên Apple Watch. Yêu cầu hiển thị công tắc **Chế độ nhà phát triển**, sau đó trên Apple Watch, mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật chế độ này, khởi động lại rồi xác nhận. Quay lại WatchBridge và nhấn **Check again**. WatchBridge không tự bật Chế độ nhà phát triển hoặc khởi động lại Apple Watch cho bạn.
-7. Đăng nhập bằng Apple ID của bạn, chọn IPA HermesEnabler2 rồi bắt đầu ký và cài đặt. WatchBridge sẽ cài đặt ứng dụng chủ trên iPhone trước, sau đó cài đặt ứng dụng Watch.
-8. Mở **HermesEnabler2** trên Apple Watch và làm theo các bước trong ứng dụng.
+### 3. Bật mặt đồng hồ bằng HermesEnabler trên iPhone
 
-> Quá trình chuẩn bị Chế độ nhà phát triển yêu cầu kết nối USB. Sau lần ghép đôi đầu tiên qua USB, việc cài đặt và gia hạn có thể sử dụng Wi-Fi.
+1. Giữ Watch đã ghép nối ở gần iPhone, đã mở khóa và mở **HermesEnabler** trên iPhone.
+2. Đợi ứng dụng iPhone hiển thị **Checking if this iPhone can sync watch faces…**. Nếu hiện **Ready to Sync**, hãy tiếp tục. Nếu hiện **Sync Unavailable**, đường này không dùng được trên iPhone này; hãy khởi động lại iPhone và thử lại, hoặc dùng [Clocky](https://github.com/pookjw/Clocky).
+3. Nhấn **Add Hermès Faces** và đọc thông báo. Ứng dụng thêm hai mục Hermès vào kho mặt đồng hồ của iPhone và xếp hàng các tin nhắn đồng bộ; mặt được chọn mặc định là **Hermès – Faubourg Party (2025)**.
+4. Khởi động lại dịch vụ đồng hành trên iPhone. Cách dễ nhất cho hầu hết người dùng là khởi động lại iPhone, mở khóa rồi mở ứng dụng **Watch** một lần. Nếu có Mac kết nối với iPhone, bạn có thể chạy `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` từ kho mã.
+5. Giữ Watch ở gần iPhone đã mở khóa và đánh thức nó. Watch sẽ chuyển sang **Hermès – Faubourg Party (2025)**. Nếu không, hãy mở ứng dụng Watch trên iPhone vài giây rồi đánh thức Watch lại.
+6. Nếu mặt đồng hồ bị crash hoặc hiện đen, hãy mở ứng dụng **Watch** trên iPhone và chọn mặt khác trong **My Faces** / Face Gallery. Bạn cũng có thể xóa các mục Hermès khỏi thư viện mặt đồng hồ tại đó.
 
-## Lưu ý
+### 4. Hoàn tác thay đổi đồng bộ mặt đồng hồ
 
-- Không hỗ trợ watchOS 26.
-- Trong Sideloadly, hãy tắt **Use automatic bundle ID** và sử dụng một Bundle Identifier cố định. Giữ nguyên Bundle Identifier và Apple ID cho mỗi lần cập nhật để ứng dụng có thể giữ lại dữ liệu và bản sao lưu hiện có.
-- Nếu ứng dụng iPhone đã được cài đặt nhưng ứng dụng Watch không xuất hiện, hãy kiểm tra nhật ký Sideloadly để tìm dòng `Watch apps will be stripped from the IPA`. Điều này có nghĩa là ứng dụng Watch được nhúng đã bị xóa; chỉ cài đặt ứng dụng iPhone sẽ không cài đặt được ứng dụng Watch. Hãy dùng Xcode để cài đặt ứng dụng Watch.
-- Trước khi xóa ứng dụng, hãy luôn khôi phục bản sao lưu MobileGestalt thông qua ứng dụng HermesEnabler2.
+1. Mở **HermesEnabler** trên iPhone và nhấn **Remove Hermès Faces**.
+2. Khởi động lại iPhone và mở ứng dụng **Watch** một lần (hoặc chạy `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` trên Mac).
+3. Nếu Watch vẫn hiện mặt Hermès, hãy chọn mặt khác trong ứng dụng Apple Watch.
+
+## Hướng dẫn (watchOS 27.0~27.3 beta 1)
+
+Bật mặt đồng hồ Hermès trực tiếp trên Apple Watch. Kiểm tra phiên bản watchOS trong **Cài đặt → Cài đặt chung → Giới thiệu**.
+
+### 1. Bạn cần gì
+
+- Apple Watch và iPhone đã ghép đôi.
+- Máy Mac hoặc PC Windows có kết nối mạng, cáp USB cho iPhone và Apple ID của bạn.
+- Tệp IPA từ [Releases](https://github.com/pookjw/HermesEnabler/releases).
+
+### 2. Cài ứng dụng từ Releases
+
+**Trên Mac (Sideloadly):**
+
+1. Cài [Sideloadly](https://sideloadly.io) và kết nối iPhone bằng cáp.
+2. Kéo tệp IPA đã tải vào Sideloadly, nhập Apple ID, tắt **Use automatic bundle ID**, đặt Bundle Identifier cố định (ví dụ `com.yourname.HermesEnabler`) và bắt đầu ký.
+3. Trên iPhone, mở **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị**, tin cậy chứng chỉ nhà phát triển, sau đó bật **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển** và khởi động lại iPhone.
+4. Trên iPhone, mở ứng dụng **Watch**, vào **Watch của tôi → Ứng dụng** và cài **HermesEnabler2** lên Watch.
+5. Trên Watch, mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên, khởi động lại và xác nhận.
+
+**Trên Windows (WatchBridge):**
+
+1. Cài **Apple Mobile Device Service** (bằng [iTunes](https://www.apple.com/itunes/) hoặc ứng dụng **Apple Devices** từ Microsoft Store).
+2. Tải và giải nén `watchbridge-windows.zip` từ [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest), sau đó chạy `WatchBridge.exe`. Kết nối iPhone đã ghép nối qua USB và chọn nó.
+3. Ghép nối Watch, xác nhận lời nhắc tin cậy, yêu cầu công tắc **Developer Mode**, rồi trên Watch mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên, khởi động lại và xác nhận. Quay lại WatchBridge và nhấn **Check again**.
+4. Đăng nhập bằng Apple ID, chọn IPA HermesEnabler2 và hoàn tất ký cùng cài đặt. WatchBridge cài ứng dụng iPhone trước rồi mới cài ứng dụng Watch. Sau đó mở **HermesEnabler2** trên Watch.
+
+Nếu bạn tự biên dịch từ mã nguồn bằng Xcode: mở [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj), chọn Apple Watch của bạn, nhấn **Run** và làm theo các bước trên màn hình Watch. Giữ nguyên Bundle Identifier và Apple ID khi cập nhật để bảo toàn bản sao lưu.
+
+### 3. Sử dụng HermesEnabler2 trên Watch
+
+1. Mở **HermesEnabler2** trên Watch. Màn hình đầu tiên yêu cầu tạo bản sao lưu MobileGestalt ban đầu; nhấn **Create Initial Backup**. Hãy giữ bản sao lưu này an toàn.
+2. Mở **Watch Faces**, bật các tùy chọn Hermès / mặt đồng hồ bạn muốn và xác nhận các lời nhắc. Sau khi xong, ứng dụng có thể yêu cầu khởi động lại Watch hoặc Carousel.
+3. Nếu mặt đồng hồ chưa hiện ngay, hãy khởi động lại Watch và kiểm tra lại thư viện mặt đồng hồ.
+
+> Trước khi xóa ứng dụng, luôn khôi phục bản sao lưu MobileGestalt qua ứng dụng HermesEnabler2. (**MG Backups**)
 
 ## Ghi công
 
-Dự án này sử dụng mã nguồn từ [Gester](https://github.com/sasobhabha/Gester).
-
-Bạn tự chịu rủi ro khi sử dụng.
+- [Gester](https://github.com/sasobhabha/Gester)
+- [hotd0g](https://github.com/lostfnm/hotd0g)
+- [worse_query](https://github.com/forcequitOS/worse_query)

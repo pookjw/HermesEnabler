@@ -4,56 +4,88 @@
 
 ![](image.png)
 
-> 支持 watchOS 27.0 至 27.3 beta 1。
-> 如果你使用的是不受支持的 watchOS 版本，请使用 [Clocky](https://github.com/pookjw/Clocky)。
+HermesEnabler 在 Apple Watch 上仅支持 **watchOS 27.0–27.3 beta 1**，在 iPhone 上仅支持 **iOS 17.0–27.3 和 iOS 27.4 beta 1**。如果两台设备的系统版本都不在支持范围内，请试试 [Clocky](https://github.com/pookjw/Clocky)。
 
-## 安装
+## 指南 (支持 [hotd0g](https://github.com/lostfnm/hotd0g) 的 iOS 设备) - 实验性功能
 
-### macOS
+如果 Apple Watch 提示你在 iPhone 上继续，请按照本指南同步 Hermès 表盘。此功能仍处于实验阶段。
 
-在 macOS 上，你可以用 Sideloadly 安装预构建的 IPA，也可以直接用 Xcode 构建应用。两种方式都要求 iPhone 已与目标 Apple Watch 配对，且手表运行受支持的 watchOS 版本。
+**支持的 iOS 版本:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-#### 安装 IPA
+**重要限制：** 此路径目前针对 watchOS 27.3 正式版 (24S310) 的表盘同步路径。在 24S310 上只有 **Hermès – Faubourg Party (2025)** 表盘被报告能正常显示。2026 表盘会导致 `ClockFace` 崩溃，五个较旧的 Hermès 表盘包显示黑屏，并且在测试期间于 watchOS 27.3 beta 1 (24S5284h) 上选择 2025 表盘时也观察到崩溃。此模式没有 MobileGestalt 备份界面。请仅在可恢复的手表上使用。
+
+### 1. 你需要准备
+
+- 已配对的 Apple Watch 和 iPhone。
+- iPhone 上已开启 **iCloud 云盘**。打开 **设置 → [你的名字] → iCloud → iCloud 云盘**（较新 iOS 也可在“文件”App 设置中）并开启；再打开一次 **文件** App。
+- 可上网的 Mac 或 Windows 电脑、用于 iPhone 的 USB 线缆以及你的 Apple ID。
+
+### 2. 在 iPhone 和手表上安装 HermesEnabler
 
 1. 从 [Releases](https://github.com/pookjw/HermesEnabler/releases) 下载 IPA。
-2. 在 Mac 上安装 [Sideloadly](https://sideloadly.io)，用数据线连接 iPhone，并在 Sideloadly 中选择该设备。
-3. 将 IPA 拖入 Sideloadly 并输入 Apple ID。关闭 **Use automatic bundle ID**，指定固定的 Bundle Identifier，然后开始签名。
-4. 在 iPhone 上打开 **设置 → 通用 → VPN 与设备管理**，信任你的开发者证书。
-5. 在 iPhone 上打开 **设置 → 隐私与安全性 → 开发者模式**，开启、重启并确认。
-6. 在 iPhone 的 **Watch App → 我的手表 → App** 中，将 **HermesEnabler2** 安装到手表。
-7. 在 Apple Watch 上打开 **设置 → 隐私与安全性 → 开发者模式**，开启、重启并确认。如果没有显示该选项，请先安装手表 App，然后再次查看。
-8. 在 Apple Watch 上打开 **HermesEnabler2**，并按照应用中的步骤操作。
+2. 在 macOS 上用 Sideloadly、在 Windows 上用 WatchBridge 安装：
+   - **macOS：** 安装 [Sideloadly](https://sideloadly.io)，连接 iPhone，拖入 IPA，输入 Apple ID，关闭 **Use automatic bundle ID**，设置固定的 Bundle Identifier 并签名。
+   - **Windows：** 安装 **Apple Mobile Device Service**，连接已配对的 iPhone，下载并运行 [WatchBridge](https://github.com/AdminZachary/iloader-for-windows/releases/latest)，配对手表，请求 **Developer Mode**，使用 Apple ID 登录，选择 IPA 并安装。
+3. 在 iPhone 上通过 **设置 → 通用 → VPN 与设备管理** 信任开发者证书，然后开启 **设置 → 隐私与安全性 → 开发者模式** 并重新启动 iPhone。
+4. 在 iPhone 上打开 **Watch** App，进入 **我的手表 → App**，将 **HermesEnabler2** 安装到手表。
+5. 在手表上打开 **设置 → 隐私与安全性 → 开发者模式**，开启后重新启动并确认。
 
-#### 使用 Xcode 构建
+如果你改用 Xcode 从源码构建：打开 [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj)，选择你的 Apple Watch，点击 **Run**，并按照手表屏幕上的步骤操作。更新时请保持相同的 Bundle Identifier 和 Apple ID。
 
-1. 在 Xcode 中打开 [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj)。
-2. 选择 Apple Watch 作为运行目标，然后点击 **Run**。
-3. 在 Apple Watch 上打开 **HermesEnabler2**，并按照应用中的步骤操作。
+### 3. 在 iPhone 上使用 HermesEnabler 启用表盘
 
-### Windows
+1. 让配对的手表靠近 iPhone 并处于解锁状态，然后在 iPhone 上打开 **HermesEnabler**。
+2. 等待 iPhone App 显示 **Checking if this iPhone can sync watch faces…**。若显示 **Ready to Sync** 则继续；若显示 **Sync Unavailable**，则该 iPhone 无法使用此路径，请重新启动 iPhone 后重试，或使用 [Clocky](https://github.com/pookjw/Clocky)。
+3. 点击 **Add Hermès Faces** 并阅读提示。App 会将两个 Hermès 条目添加到 iPhone 的手表表盘存储中并排队同步消息；默认选择的表盘是 **Hermès – Faubourg Party (2025)**。
+4. 重启 iPhone 的配套服务。对大多数用户来说最简单的方法是重新启动 iPhone，解锁后打开一次 **Watch** App。如果你有连接到 iPhone 的 Mac，也可以在仓库中运行 `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>`。
+5. 将手表放在已解锁的 iPhone 附近并唤醒它。手表应切换到 **Hermès – Faubourg Party (2025)**。如果没有切换，请在 iPhone 上打开 Watch App 几秒钟，然后再次唤醒手表。
+6. 如果手表表盘崩溃或显示黑屏，请在 iPhone 上打开 **Watch** App，在 **My Faces** / Face Gallery 中选择其他表盘。也可以在那里删除 Hermès 条目。
 
-Windows 上使用 [WatchBridge](https://github.com/AdminZachary/iloader-for-windows)。它是一个社区工具，可准备开发者模式，并安装同时包含 iPhone 宿主应用和 Watch 应用的 IPA。它与 Apple 或本项目没有官方关联。
+### 4. 撤销表盘同步更改
 
-1. 安装 [iTunes](https://www.apple.com/itunes/) 或 Microsoft Store 中的 **Apple Devices** 应用，以获取 **Apple Mobile Device Service**。WatchBridge 的 USB 和 Wi-Fi 通信都依赖该服务。Windows 11 已内置 WebView2。
-2. 确认 iPhone 已与目标 Apple Watch 配对。WatchBridge 一次仅支持一台已配对手表；如果配对了多台，准备步骤会停止，而不会猜测目标。
-3. 从 [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest) 下载 `watchbridge-windows.zip`，解压并运行 `WatchBridge.exe`。该程序未签名，首次运行时 Windows SmartScreen 可能会提示。
-4. 从 [Releases](https://github.com/pookjw/HermesEnabler/releases) 下载 IPA。请使用同时包含 iPhone 宿主和 `Watch/*.app` 的原始 IPA；不支持仅含 Watch 的包。
-5. 通过 USB 连接已配对的 iPhone，并在 WatchBridge 中选择该设备。
-6. 配对手表，并在手表上确认信任提示。请求**开发者模式**开关后，在手表上打开 **设置 → 隐私与安全性 → 开发者模式**，开启、重启并确认。返回 WatchBridge 并点击 **Check again**。WatchBridge 不会替你开启开发者模式或重启手表。
-7. 登录 Apple ID，选择 HermesEnabler2 的 IPA，然后开始签名与安装。WatchBridge 会先安装 iPhone 宿主应用，再安装手表应用。
-8. 在 Apple Watch 上打开 **HermesEnabler2**，并按照应用中的步骤操作。
+1. 在 iPhone 上打开 **HermesEnabler**，点击 **Remove Hermès Faces**。
+2. 重新启动 iPhone 并打开一次 **Watch** App（或在 Mac 上运行 `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>`）。
+3. 如果手表仍然显示 Hermès 表盘，请在 Apple Watch App 中选择其他表盘。
 
-> 开发者模式准备需要 USB 连接。通过 USB 配对一次后，即可使用 Wi-Fi 安装和续签。
+## 指南 (watchOS 27.0~27.3 beta 1)
 
-## 注意事项
+直接在 Apple Watch 上启用 Hermès 表盘。请在手表上打开**设置 → 通用 → 关于本机**查看 watchOS 版本。
 
-- 不支持 watchOS 26。
-- 在 Sideloadly 中关闭 **Use automatic bundle ID**，并使用固定的 Bundle Identifier。每次更新时都使用相同的 Bundle Identifier 和 Apple ID，以便保留现有应用数据和备份。
-- 如果 iPhone App 已安装但 Watch App 没有出现，请在 Sideloadly 日志中查找 `Watch apps will be stripped from the IPA`。这表示内嵌的 Watch App 已被移除；请使用 Xcode 安装 Watch App。
-- 删除应用前，请务必通过 HermesEnabler2 应用恢复 MobileGestalt 备份。
+### 1. 你需要准备
+
+- 已配对的 Apple Watch 和 iPhone。
+- 可上网的 Mac 或 Windows 电脑、用于 iPhone 的 USB 线缆以及你的 Apple ID。
+- 从 [Releases](https://github.com/pookjw/HermesEnabler/releases) 下载的 IPA 文件。
+
+### 2. 从 Releases 安装 App
+
+**在 Mac 上（Sideloadly）：**
+
+1. 安装 [Sideloadly](https://sideloadly.io) 并用线缆连接 iPhone。
+2. 将下载的 IPA 拖入 Sideloadly，输入 Apple ID，关闭 **Use automatic bundle ID**，设置固定的 Bundle Identifier（例如 `com.yourname.HermesEnabler`），然后开始签名。
+3. 在 iPhone 上打开 **设置 → 通用 → VPN 与设备管理**，信任开发者证书，然后开启 **设置 → 隐私与安全性 → 开发者模式** 并重新启动 iPhone。
+4. 在 iPhone 上打开 **Watch** App，进入 **我的手表 → App**，将 **HermesEnabler2** 安装到手表。
+5. 在手表上打开 **设置 → 隐私与安全性 → 开发者模式**，开启后重新启动并确认。
+
+**在 Windows 上（WatchBridge）：**
+
+1. 安装 **Apple Mobile Device Service**（通过 [iTunes](https://www.apple.com/itunes/) 或 Microsoft Store 的 **Apple Devices** App）。
+2. 从 [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest) 下载并解压 `watchbridge-windows.zip`，然后运行 `WatchBridge.exe`。通过 USB 连接已配对的 iPhone 并选择它。
+3. 配对手表并确认信任提示，请求 **Developer Mode** 开关，然后在手表上打开 **设置 → 隐私与安全性 → 开发者模式**，开启后重新启动并确认。返回 WatchBridge 并点击 **Check again**。
+4. 使用 Apple ID 登录，选择 HermesEnabler2 IPA，完成签名和安装。WatchBridge 会先安装 iPhone App，再安装 Watch App。之后在手表上打开 **HermesEnabler2**。
+
+如果你改用 Xcode 从源码构建：打开 [HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj)，选择你的 Apple Watch，点击 **Run**，并按照手表屏幕上的步骤操作。今后更新时请保持相同的 Bundle Identifier 和 Apple ID，以保留备份。
+
+### 3. 在手表上使用 HermesEnabler2
+
+1. 在手表上打开 **HermesEnabler2**。首次界面会要求创建初始 MobileGestalt 备份，点击 **Create Initial Backup**。请妥善保管此备份。
+2. 打开 **Watch Faces**，开启你想要的 Hermès / 表盘选项并确认提示。完成后 App 可能会要求重新启动手表或 Carousel。
+3. 如果表盘没有立即出现，请重新启动手表并再次查看表盘图库。
+
+> 删除 App 前，请务必通过 HermesEnabler2 App 恢复你的 MobileGestalt 备份。 (**MG Backups**)
 
 ## 致谢
 
-本项目包含来自 [Gester](https://github.com/sasobhabha/Gester) 的代码。
-
-使用风险由您自行承担。
+- [Gester](https://github.com/sasobhabha/Gester)
+- [hotd0g](https://github.com/lostfnm/hotd0g)
+- [worse_query](https://github.com/forcequitOS/worse_query)

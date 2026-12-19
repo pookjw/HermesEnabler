@@ -4,56 +4,88 @@
 
 ![](image.png)
 
-> watchOS 27.0 から 27.3 beta 1 までに対応しています。
-> サポートされていない watchOS バージョンを使用している場合は、[Clocky](https://github.com/pookjw/Clocky)を使用してください。
+HermesEnabler の対応バージョンは、Apple Watch では **watchOS 27.0～27.3 beta 1**、iPhone では **iOS 17.0～27.3 および iOS 27.4 beta 1** のみです。どちらも対象外の場合は [Clocky](https://github.com/pookjw/Clocky) をお試しください。
 
-## インストール方法
+## ガイド ([hotd0g 対応](https://github.com/lostfnm/hotd0g) iOS デバイス) - 実験的機能
 
-### macOS
+Apple Watch に iPhone で続けるよう案内が表示されたら、この手順に従ってください。iPhone から Hermès の文字盤を同期する実験的な機能です。
 
-macOSでは、ビルド済みのIPAをSideloadlyでインストールするか、Xcodeで直接ビルドできます。どちらの方法でも、iPhoneが対象のApple Watchとペアリングされていて、Watchが対応するwatchOSバージョンで動作している必要があります。
+**対応 iOS バージョン:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-#### IPAをインストール
+**重要な制限:** この経路は現在 watchOS 27.3 正式版 (24S310) のフェイス同期経路を対象としています。24S310 で正常に描画されると報告されているのは **Hermès – Faubourg Party (2025)** のみです。2026 の文字盤は `ClockFace` をクラッシュさせ、古い Hermès バンドル文字盤 5 種は黒画面になり、テスト中に watchOS 27.3 beta 1 (24S5284h) で 2025 の文字盤を選択した際もクラッシュが観測されました。このモードには MobileGestalt バックアップ UI はありません。復旧できる Watch でのみ使用してください。
 
-1. [Releases](https://github.com/pookjw/HermesEnabler/releases)からIPAをダウンロードします。
-2. Macに[Sideloadly](https://sideloadly.io)をインストールし、ケーブルでiPhoneを接続してSideloadlyで選択します。
-3. IPAをSideloadlyにドラッグし、Apple IDを入力します。**Use automatic bundle ID**をオフにして固定のBundle Identifierを指定し、署名を開始します。
-4. iPhoneで**設定 → 一般 → VPNとデバイス管理**を開き、開発者証明書を信頼します。
-5. iPhoneで**設定 → プライバシーとセキュリティ → デベロッパモード**を開いてオンにし、再起動して確認します。
-6. iPhoneの**Watchアプリ → マイウォッチ → アプリ**から**HermesEnabler2**をWatchにインストールします。
-7. Apple Watchで**設定 → プライバシーとセキュリティ → デベロッパモード**を開いてオンにし、再起動して確認します。項目が表示されない場合は、先にWatchアプリをインストールしてから再度確認してください。
-8. Apple Watchで**HermesEnabler2**を開き、アプリの手順に従ってください。
+### 1. 必要なもの
 
-#### Xcodeでビルド
+- ペアリング済みの Apple Watch と iPhone。
+- iPhone で **iCloud Drive** を有効にしておく必要があります。**設定 → [自分の名前] → iCloud → iCloud Drive**(新しい iOS ではファイル App の設定)を開いてオンにし、**ファイル** App を一度開きます。
+- インターネットに接続した Mac または Windows PC、iPhone 用 USB ケーブル、Apple ID。
 
-1. Xcodeで[HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj)を開きます。
-2. 実行先にApple Watchを選択し、**Run**をクリックします。
-3. Apple Watchで**HermesEnabler2**を開き、アプリの手順に従ってください。
+### 2. iPhone と Watch に HermesEnabler をインストールする
 
-### Windows
+1. [Releases](https://github.com/pookjw/HermesEnabler/releases) から IPA をダウンロードします。
+2. macOS では Sideloadly、Windows では WatchBridge でインストールします。
+   - **macOS:** [Sideloadly](https://sideloadly.io) をインストールして iPhone を接続し、IPA をドラッグして Apple ID を入力します。**Use automatic bundle ID** をオフにし、固定の Bundle Identifier を設定して署名します。
+   - **Windows:** **Apple Mobile Device Service** をインストールし、ペアリングされた iPhone を接続します。[WatchBridge](https://github.com/AdminZachary/iloader-for-windows/releases/latest) をダウンロードして実行し、Watch をペアリングして **Developer Mode** を要求します。Apple ID でサインインし、IPA を選択してインストールします。
+3. iPhone の **設定 → 一般 → VPN とデバイス管理** で開発者証明書を信頼し、**設定 → プライバシーとセキュリティ → デベロッパモード** をオンにして iPhone を再起動します。
+4. iPhone の **Watch** アプリを開き、**マイ Watch → アプリ** から Watch に **HermesEnabler2** をインストールします。
+5. Watch の **設定 → プライバシーとセキュリティ → デベロッパモード** をオンにし、再起動して確認します。
 
-Windowsでは[WatchBridge](https://github.com/AdminZachary/iloader-for-windows)を使用します。WatchBridgeは、iPhoneホストアプリとWatchアプリの両方を含むIPAをインストールし、Apple Watchのデベロッパモードを準備するコミュニティツールです。Appleおよびこのプロジェクトとは公式な関係はありません。
+代わりに Xcode でソースからビルドする場合は、[HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj) を開き、Apple Watch を選択して **Run** を押し、Watch 画面の手順に従います。更新時も同じ Bundle Identifier と Apple ID を維持してください。
 
-1. [iTunes](https://www.apple.com/itunes/)またはMicrosoft Storeの**Apple Devices**アプリをインストールして、**Apple Mobile Device Service**を用意します。WatchBridgeはUSBとWi-Fiの通信にこのサービスを必要とします。WebView2はWindows 11に標準で含まれています。
-2. iPhoneが対象のApple Watchとペアリングされていることを確認します。WatchBridgeが対応するペアリング済みWatchは1台のみで、複数ペアリングされている場合は推測せず準備を中止します。
-3. [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest)から`watchbridge-windows.zip`をダウンロードして展開し、`WatchBridge.exe`を実行します。実行ファイルは署名されていないため、初回起動時にWindows SmartScreenの警告が表示される場合があります。
-4. [Releases](https://github.com/pookjw/HermesEnabler/releases)からIPAをダウンロードします。iPhoneホストと`Watch/*.app`の両方を含む元のIPAを使用してください。Watch専用パッケージはサポートされません。
-5. USBでペアリング済みのiPhoneを接続し、WatchBridgeでそのデバイスを選択します。
-6. Watchをペアリングし、Watch上で信頼の確認を行います。**デベロッパモード**のスイッチを要求したら、Watchで**設定 → プライバシーとセキュリティ → デベロッパモード**を開いてオンにし、再起動して確認します。WatchBridgeに戻り、**Check again**をクリックします。WatchBridgeがデベロッパモードを有効化したりWatchを再起動したりすることはありません。
-7. Apple IDでサインインし、HermesEnabler2のIPAを選択して署名とインストールを開始します。WatchBridgeはiPhoneホストアプリを先にインストールし、その後Watchアプリをインストールします。
-8. Apple Watchで**HermesEnabler2**を開き、アプリの手順に従ってください。
+### 3. iPhone の HermesEnabler で文字盤を有効にする
 
-> デベロッパモードの準備にはUSB接続が必要です。USBで一度ペアリングした後は、Wi-Fiでインストールと更新を行えます。
+1. ペアリングされた Watch を iPhone の近くに置いてロック解除し、iPhone で **HermesEnabler** を開きます。
+2. iPhone アプリに **Checking if this iPhone can sync watch faces…** が表示されるまで待ちます。**Ready to Sync** と表示されたら次へ進みます。**Sync Unavailable** の場合はこの iPhone ではこの経路を使えません。iPhone を再起動して再試行するか、[Clocky](https://github.com/pookjw/Clocky) を使用してください。
+3. **Add Hermès Faces** を押してアラートを確認します。アプリは iPhone の watch-face ストアに Hermès の 2 項目を追加し、同期メッセージをキューに入れます。既定で選択される文字盤は **Hermès – Faubourg Party (2025)** です。
+4. iPhone のコンパニオンサービスを再起動します。多くの場合は iPhone を再起動してロック解除し、**Watch** アプリを一度開くのが最も簡単です。iPhone に接続した Mac がある場合は、リポジトリで `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` を実行しても構いません。
+5. ロック解除した iPhone の近くに Watch を置いて起こします。Watch は **Hermès – Faubourg Party (2025)** に切り替わるはずです。切り替わらない場合は iPhone で Watch アプリを数秒開き、Watch をもう一度起こしてください。
+6. Watch の文字盤がクラッシュしたり黒画面になったりする場合は、iPhone の **Watch** アプリを開き、**My Faces** / Face Gallery で別の文字盤を選びます。そこで Hermès の項目を削除することもできます。
 
-## 注意事項
+### 4. フェイス同期の変更を元に戻す
 
-- watchOS 26 はサポートされていません。
-- Sideloadlyで**Use automatic bundle ID**をオフにし、固定のBundle Identifierを使用してください。既存のアプリデータとバックアップを引き継ぐため、アップデート時は毎回同じBundle IdentifierとApple IDを使用してください。
-- iPhoneアプリはインストールされたのにWatchアプリが表示されない場合は、Sideloadlyのログで`Watch apps will be stripped from the IPA`を確認してください。これはIPA内のWatchアプリが削除されたことを示します。XcodeでWatchアプリをインストールしてください。
-- アプリを削除する前に、必ずHermesEnabler2アプリからMobileGestaltのバックアップを復元してください。
+1. iPhone で **HermesEnabler** を開き、**Remove Hermès Faces** を押します。
+2. iPhone を再起動し、**Watch** アプリを一度開きます(Mac では `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` を実行)。
+3. Watch にまだ Hermès の文字盤が表示される場合は、Apple Watch アプリで別の文字盤を選択してください。
+
+## ガイド (watchOS 27.0~27.3 beta 1)
+
+Apple Watch で直接 Hermès の文字盤を有効にします。watchOS のバージョンは **設定 → 一般 → 情報** で確認できます。
+
+### 1. 必要なもの
+
+- ペアリング済みの Apple Watch と iPhone。
+- インターネットに接続した Mac または Windows PC、iPhone 用 USB ケーブル、Apple ID。
+- [Releases](https://github.com/pookjw/HermesEnabler/releases) からダウンロードした IPA ファイル。
+
+### 2. Releases からアプリをインストールする
+
+**Mac の場合 (Sideloadly):**
+
+1. [Sideloadly](https://sideloadly.io) をインストールし、ケーブルで iPhone を接続します。
+2. ダウンロードした IPA を Sideloadly にドラッグし、Apple ID を入力します。**Use automatic bundle ID** をオフにし、固定の Bundle Identifier(例: `com.yourname.HermesEnabler`)を設定して署名を開始します。
+3. iPhone の **設定 → 一般 → VPN とデバイス管理** で開発者証明書を信頼し、**設定 → プライバシーとセキュリティ → デベロッパモード** をオンにして iPhone を再起動します。
+4. iPhone の **Watch** アプリを開き、**マイ Watch → アプリ** から Watch に **HermesEnabler2** をインストールします。
+5. Watch の **設定 → プライバシーとセキュリティ → デベロッパモード** をオンにし、再起動して確認します。
+
+**Windows の場合 (WatchBridge):**
+
+1. **Apple Mobile Device Service** をインストールします([iTunes](https://www.apple.com/itunes/) または Microsoft Store の **Apple Devices** アプリ)。
+2. [WatchBridge Releases](https://github.com/AdminZachary/iloader-for-windows/releases/latest) から `watchbridge-windows.zip` をダウンロードして展開し、`WatchBridge.exe` を実行します。USB でペアリングされた iPhone を接続して選択します。
+3. Watch をペアリングして信頼プロンプトを確認し、**Developer Mode** スイッチを要求します。Watch の **設定 → プライバシーとセキュリティ → デベロッパモード** をオンにして再起動し確認したら、WatchBridge に戻って **Check again** を押します。
+4. Apple ID でサインインし、HermesEnabler2 の IPA を選択して署名とインストールを完了します。WatchBridge は iPhone アプリを先に、その後 Watch アプリをインストールします。その後 Watch で **HermesEnabler2** を開きます。
+
+代わりに Xcode でソースからビルドする場合は、[HermesEnabler2.xcodeproj](HermesEnabler2.xcodeproj) を開き、Apple Watch を選択して **Run** を押し、Watch 画面の手順に従います。今後の更新でも同じ Bundle Identifier と Apple ID を維持するとバックアップが保持されます。
+
+### 3. Watch で HermesEnabler2 を使う
+
+1. Watch で **HermesEnabler2** を開きます。最初の画面で MobileGestalt の初期バックアップ作成を求められたら **Create Initial Backup** を押します。このバックアップは大切に保管してください。
+2. **Watch Faces** を開き、有効にしたい Hermès / 文字盤のオプションをオンにして案内を確認します。完了後に Watch または Carousel の再起動を求められる場合があります。
+3. 文字盤がすぐに表示されない場合は Watch を再起動し、文字盤ギャラリーをもう一度確認してください。
+
+> アプリを削除する前に、必ず HermesEnabler2 アプリで MobileGestalt バックアップを復元してください。 (**MG Backups**)
 
 ## クレジット
 
-このプロジェクトには[Gester](https://github.com/sasobhabha/Gester)のコードが含まれています。
-
-ご自身の責任でご使用ください。
+- [Gester](https://github.com/sasobhabha/Gester)
+- [hotd0g](https://github.com/lostfnm/hotd0g)
+- [worse_query](https://github.com/forcequitOS/worse_query)

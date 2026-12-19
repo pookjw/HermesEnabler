@@ -23,3 +23,6 @@ xcuserdata/
 
 # Locally generated IPA files
 /build/
+
+# Local README preview
+README.preview.html
