@@ -182,36 +182,127 @@ the string default `HFSSelectUUID` to
 `F1F2F3F4-1111-4222-8333-444444444444` before tapping the button (not
 recommended until the ClockFace crash is resolved).
 
-## Usage
+## Installation and usage
 
-1. Install the app and its embedded watch app (same as the main README). Ensure
-   the iPhone is paired with the watch and has iCloud Drive available. If this
-   is the first time the watch is paired, open the Apple Watch app once so the
-   watch-face library store is initialized.
-2. Open **HermesEnabler** on the iPhone and tap **Enable All Hermès Faces**.
-   The app writes the face store and queues the sync messages. The button only
-   runs when the paired watch reports watchOS 27.3; on watchOS 27.0 through
-   27.3 beta 1 keep using the original MobileGestalt flow. (No daemon restart
-   is possible from inside the sandboxed app.)
-3. Restart `nanotimekitcompaniond` on the iPhone. From a Mac with `devicectl`:
+### Requirements
+
+- Apple Watch paired with the iPhone and running **watchOS 27.3 (24S310)**.
+  On watchOS 27.0 through 27.3 beta 1 continue using the original
+  MobileGestalt flow instead.
+- iPhone with **iCloud Drive** enabled (the installer needs a bookmark carrier
+  from `/private/var/mobile/Library/Mobile Documents`).
+- Both **HermesCompanion** (iPhone) and its embedded **HermesEnabler2** watch app
+  installed. Follow the main [README](../README.md) for Developer Mode, trust
+  settings, and signing. Building/installing the watch app requires a paid
+  Apple Developer team because of its App Group entitlement, and a fixed
+  Bundle Identifier must be kept across updates.
+- For the daemon-reload step: a Mac with Xcode (`xcrun devicectl`) connected to
+  the iPhone by cable or Wi-Fi. Without a Mac, rebooting the iPhone also
+  restarts the companion daemon (see step 4).
+
+### Step 1 — Build and install
+
+1. Get this repository (this branch) and open `HermesEnabler2.xcodeproj` in
+   Xcode.
+2. Set `DEVELOPMENT_TEAM` to your paid team and `COMPANION_BUNDLE_IDENTIFIER`
+   to a fixed, unique bundle identifier (e.g. `com.yourname.HermesEnabler`).
+3. Select your paired Apple Watch as the run destination and click **Run**.
+   Xcode installs the iPhone app and the embedded watch app. (Sideloadly/IPA
+   installation is also possible; see the main README, and make sure the watch
+   app is actually installed — Sideloadly can strip it.)
+4. On the iPhone, confirm the **Apple Watch** card in HermesCompanion shows
+   watchOS 27.3 / 24S310. If the watch was just paired, open the Apple Watch app
+   once and let it sync so the face library exists on the iPhone.
+
+### Step 2 — Tap "Enable All Hermès Faces"
+
+1. Open **HermesEnabler** on the iPhone (unlock the phone, keep it near the
+   watch).
+2. Tap the orange **Enable All Hermès Faces** button at the top of the screen.
+3. Wait for the alert. On success it reads, for example:
+
+   ```
+   Hermès faces queued (2 added, store sequence 2).
+   Selected: Hermès – Faubourg Party (2025)
+   Sync messages queued: 3
+
+   Next: restart nanotimekitcompaniond (scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>), then open the Watch app on the iPhone.
+   ```
+
+   The button has written the two face entries into the phone's watch-face
+   store and queued `AddFace` + `SelectFace` sync messages. It does not restart
+   the system daemon itself; that is step 3.
+
+   If it says the faces are **already installed and active**, nothing needs to
+   be queued — continue to step 4 only if the watch is not showing the face.
+
+### Step 3 — Restart `nanotimekitcompaniond`
+
+The queued messages are only sent after the iPhone's companion daemon
+restarts. With the iPhone connected to a Mac (cable or paired Wi-Fi):
+
+1. Find the iPhone UDID:
 
    ```sh
-   scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>
+   xcrun devicectl list devices
+   ```
+
+   Use the identifier shown in parentheses next to your iPhone, e.g.
+   `00008150-0004490C3652401C`.
+2. From the repository root, run:
+
+   ```sh
+   ./scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>
    ```
 
    The script kills `nanotimekitcompaniond`, launches the Watch app
-   (`com.apple.Bridge`) to start it again, and waits 16 seconds. Without a Mac,
-   restarting the iPhone (then opening the Watch app once) restarts the daemon
-   as well.
-4. Wake the watch (keep it near the iPhone, unlocked if possible). After the
-   sync completes the watch switches to Hermès – Faubourg Party (2025). The
-   faces persist in the watch's face library across normal restarts. Both faces
-   are normal library entries and can be removed from the watch face gallery at
-   any time.
+   (`com.apple.Bridge`) to start it again, and waits 16 seconds. Keep the
+   iPhone unlocked while it runs. (If the UDID is omitted and only one physical
+   iPhone is connected, the script finds it automatically.)
 
-Advanced defaults (set via `NSUserDefaults` / launch arguments, all optional):
-`HFSSelectUUID` chooses the face to select, `HFSWatchUUID` picks a specific
-per-device store when more than one watch is paired.
+**No Mac?** Restart the iPhone instead, unlock it, and open the Apple Watch
+app once. That restarts `nanotimekitcompaniond`, which then pushes the queued
+messages on the next watch connection.
+
+### Step 4 — Apply on the watch
+
+1. Keep the watch near the iPhone and wake/unlock it. If the sync does not
+   start, open the Watch app on the iPhone for a few seconds.
+2. Within a few seconds the watch switches to **Hermès – Faubourg Party
+   (2025)**. The face is now a normal library entry: it persists across watch
+   restarts and can be selected or removed from the watch face gallery.
+
+### Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| Alert: "Could not connect to the VoiceShortcuts bookmark service." | Reboot the iPhone and try again; make sure iCloud Drive is enabled. |
+| Alert: "Could not create a bookmark carrier in Mobile Documents. iCloud Drive must be enabled on the iPhone." | Enable iCloud Drive in Settings (Files), open the Files app once, then retry. |
+| Alert: "No paired Apple Watch face store was found." | Open the Apple Watch app on the iPhone, let it connect to the watch, then tap the button again. |
+| Alert: "Could not read the watch face library manifest." | Open the Apple Watch app once so the face library is initialized, keep the watch near and unlocked, then retry. |
+| Alert says "Both Hermès faces are already installed and active" but the watch does not show the face | Restart `nanotimekitcompaniond` (step 3) and wake the watch. Check `Documents/hermes_face_sync.log` in HermesCompanion. |
+| Alert says "installed and waiting for the watch to sync" | Run the daemon restart script again and keep the watch near/unlocked. |
+| Watch shows a black face / crash-loop after selecting Fathom and Wonder (2026) | Choose another face in the watch face gallery; 2026 crashes `ClockFace` on 27.3. The installer defaults to 2025. |
+| Button shows "intended for watchOS 27.3" | The paired watch is not on 27.3; use the original MobileGestalt flow for supported older versions. |
+
+Optional failure logs live in the iPhone app's `Documents/hermes_face_sync.log`
+(retrieve with Xcode's Devices window or
+`xcrun devicectl device copy from --device <iPhone-UDID> --domain-type appDataContainer --domain-identifier <bundle-id> --source Documents/hermes_face_sync.log --destination ./hermes_face_sync.log`).
+
+### Optional settings
+
+All optional, set through `NSUserDefaults` or launch arguments:
+
+- `HFSSelectUUID` — UUID of the face to select (`F2F3F4F5-2222-4333-8444-555555555555`
+  for 2025, default; `F1F2F3F4-1111-4222-8333-444444444444` for 2026).
+- `HFSWatchUUID` — choose a specific per-device store when more than one Apple
+  Watch is paired.
+
+### Removing the faces
+
+The two faces are regular entries in the watch face library. Remove them from
+the watch face gallery (press and hold a face → Edit/Delete) or from the Watch
+app's face gallery; they are not tied to the HermesCompanion app.
 
 ## Limitations
 
