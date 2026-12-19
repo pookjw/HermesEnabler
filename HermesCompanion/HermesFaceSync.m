@@ -270,7 +270,7 @@ static NSData *HFSResolveBookmark(NSData *bm, NSString **outURL, NSString **outE
     return scope;
 }
 
-static BOOL HFSConnect(void) {
+static BOOL HFSConnect(NSString **outErr) {
     if (gHFSProxy && gHFSBlob) return YES;
     const char *fwPaths[] = {
         "/System/Library/PrivateFrameworks/VoiceShortcuts.framework/VoiceShortcuts",
@@ -281,7 +281,7 @@ static BOOL HFSConnect(void) {
     };
     for (int i = 0; i < 5; i++) dlopen(fwPaths[i], RTLD_NOW);
     gHFSConsume = (int64_t (*)(const char *))dlsym(RTLD_DEFAULT, "sandbox_extension_consume");
-    if (!gHFSConsume) { HFSLog(@"sandbox_extension_consume missing"); return NO; }
+    if (!gHFSConsume) { HFSLog(@"sandbox_extension_consume missing"); if (outErr) *outErr = @"Sandbox extension API unavailable."; return NO; }
 
     if (!gHFSConn) {
         SEL initSel = NSSelectorFromString(@"initWithMachServiceName:options:");
@@ -294,7 +294,7 @@ static BOOL HFSConnect(void) {
             HFSLog(@"VoiceShortcuts proxy error: %@ %ld %@", e.domain, (long)e.code, e.localizedDescription);
         }];
     }
-    if (!gHFSProxy) return NO;
+    if (!gHFSProxy) { if (outErr) *outErr = @"Could not connect to the VoiceShortcuts bookmark service."; return NO; }
 
     NSString *md = @"/private/var/mobile/Library/Mobile Documents";
     NSError *be = nil;
@@ -324,7 +324,7 @@ static BOOL HFSConnect(void) {
     NSArray *parts = [fpid componentsSeparatedByString:@"/"];
     NSString *blob = parts.count >= 4 ? parts[1] : nil;
     HFSLog(@"carrier=%@ fpid=%@ blob=%@ err=%@", carrierPath, fpid, blob, be);
-    if (!carrier || !blob) return NO;
+    if (!carrier || !blob) { if (outErr) *outErr = @"Could not create a bookmark carrier in Mobile Documents. iCloud Drive must be enabled on the iPhone."; return NO; }
     gHFSCarrierBookmark = carrier;
     gHFSBlob = blob;
     return YES;
@@ -483,19 +483,30 @@ int HFSEnableAllHermesFacesDidChange(void) { return gHFSFacesDidChange ? 1 : 0; 
 static NSString *HFSFindWatchUUID(NSString *perDeviceStores) {
     NSArray<NSString *> *names = HFSListDirectory(perDeviceStores);
     if (!names.count) return nil;
+    NSString *overrideUUID = [[NSUserDefaults standardUserDefaults] stringForKey:@"HFSWatchUUID"];
+    if (overrideUUID.length && [names containsObject:overrideUUID]) return overrideUUID;
     NSString *best = nil;
+    NSString *fallback = nil;
     struct timespec bestTime = {0, 0};
     for (NSString *name in names) {
-        NSString *manifest = [[perDeviceStores stringByAppendingPathComponent:name] stringByAppendingPathComponent:@"LibraryFaces/manifest.plist"];
+        NSString *dir = [perDeviceStores stringByAppendingPathComponent:name];
+        NSString *manifest = [dir stringByAppendingPathComponent:@"LibraryFaces/manifest.plist"];
         struct stat st = {0};
-        if (lstat(manifest.fileSystemRepresentation, &st) != 0) continue;
-        if (!best || st.st_mtimespec.tv_sec > bestTime.tv_sec ||
-            (st.st_mtimespec.tv_sec == bestTime.tv_sec && st.st_mtimespec.tv_nsec > bestTime.tv_nsec)) {
-            best = name;
-            bestTime = st.st_mtimespec;
+        if (lstat(manifest.fileSystemRepresentation, &st) == 0) {
+            if (!best || st.st_mtimespec.tv_sec > bestTime.tv_sec ||
+                (st.st_mtimespec.tv_sec == bestTime.tv_sec && st.st_mtimespec.tv_nsec > bestTime.tv_nsec)) {
+                best = name;
+                bestTime = st.st_mtimespec;
+            }
+        } else if (!fallback) {
+            struct stat lst = {0};
+            if (lstat([dir stringByAppendingPathComponent:@"LibraryFaces"].fileSystemRepresentation, &lst) == 0) {
+                fallback = name;
+            }
         }
     }
-    if (names.count > 1) HFSLog(@"multiple per-device stores found (%lu); selected %@", (unsigned long)names.count, best);
+    if (!best) best = fallback;
+    if (names.count > 1) HFSLog(@"multiple per-device stores found (%lu); selected %@ (set HFSWatchUUID to override)", (unsigned long)names.count, best);
     return best;
 }
 
@@ -503,8 +514,9 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
     @autoreleasepool {
         gHFSFacesDidChange = NO;
         HFSLog(@"=== enable all Hermès faces ===");
-        if (!HFSConnect()) {
-            return @"Could not connect to the system bookmark service.\nThis feature needs a paired iPhone with iCloud Drive available.";
+        NSString *connectErr = nil;
+        if (!HFSConnect(&connectErr)) {
+            return connectErr ?: @"Could not connect to the system bookmark service.";
         }
         NSString *perDeviceStores = [kHFSRoot stringByAppendingPathComponent:@"CollectionStores/PerDeviceStores"];
         if (!HFSGrantPath(perDeviceStores)) {
@@ -512,7 +524,7 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         }
         NSString *watchUUID = HFSFindWatchUUID(perDeviceStores);
         if (!watchUUID) {
-            return @"No paired Apple Watch face store was found. Pair and unlock the watch, then try again.";
+            return @"No paired Apple Watch face store was found. Pair the watch, open the Apple Watch app once so the face library is initialized, then try again.";
         }
         NSString *libBase = [[perDeviceStores stringByAppendingPathComponent:watchUUID] stringByAppendingPathComponent:@"LibraryFaces"];
         NSString *syncDir = [[kHFSRoot stringByAppendingPathComponent:@"Sync"] stringByAppendingPathComponent:watchUUID];
@@ -544,7 +556,7 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         NSMutableArray *manifest = md.length ? [[NSPropertyListSerialization propertyListWithData:md options:NSPropertyListMutableContainers format:NULL error:nil] mutableCopy] : nil;
         if (![manifest isKindOfClass:[NSMutableArray class]]) {
             HFSLog(@"manifest read failed path=%@ errno=%d", manifestPath, errno);
-            return @"Could not read the watch face library manifest.";
+            return @"Could not read the watch face library manifest. Open the Apple Watch app on the iPhone once so it syncs with the watch, then try again.";
         }
         NSString *seqPath = [libBase stringByAppendingPathComponent:@"sequence-id.string"];
         long seq = [[NSString stringWithContentsOfFile:seqPath encoding:NSUTF8StringEncoding error:nil] longLongValue];
@@ -603,7 +615,14 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         HFSWriteFile([libBase stringByAppendingPathComponent:@"selected-uuid.string"], [targetUUID dataUsingEncoding:NSUTF8StringEncoding]);
         HFSWriteFile([libBase stringByAppendingPathComponent:@"selected-uuid-sequence-id.string"], [seqStr dataUsingEncoding:NSUTF8StringEncoding]);
 
+        NSString *outgoingPath = [syncDir stringByAppendingPathComponent:@"outgoing-messages.plist"];
         NSMutableArray<NSDictionary *> *msgs = [NSMutableArray array];
+        NSData *oldOut = [NSData dataWithContentsOfFile:outgoingPath];
+        if (oldOut.length) {
+            id old = [NSPropertyListSerialization propertyListWithData:oldOut options:NSPropertyListMutableContainers format:NULL error:nil];
+            if ([old isKindOfClass:[NSArray class]]) [msgs addObjectsFromArray:old];
+        }
+        NSUInteger preexisting = msgs.count;
         NSMutableArray<NSString *> *problems = [NSMutableArray array];
         for (NSDictionary *f in added) {
             NSData *zip = HFSZipFaceJSON(f[@"json"]);
@@ -625,16 +644,16 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
             [problems addObject:@"invalid selected UUID"];
         }
         NSData *outData = [NSPropertyListSerialization dataWithPropertyList:msgs format:NSPropertyListXMLFormat_v1_0 options:0 error:nil];
-        BOOL ow = HFSWriteFile([syncDir stringByAppendingPathComponent:@"outgoing-messages.plist"], outData);
+        BOOL ow = HFSWriteFile(outgoingPath, outData);
         if (!ow) [problems addObject:@"outgoing queue write failed"];
-        HFSLog(@"added=%lu seq=%ld selected=%@ msgs=%lu outgoingWrite=%d problems=%@",
-               (unsigned long)added.count, seq, targetUUID, (unsigned long)msgs.count, ow, problems);
+        HFSLog(@"added=%lu seq=%ld selected=%@ newMsgs=%lu totalMsgs=%lu outgoingWrite=%d problems=%@",
+               (unsigned long)added.count, seq, targetUUID, (unsigned long)(msgs.count - preexisting), (unsigned long)msgs.count, ow, problems);
 
         NSString *targetName = targetUUID;
         for (NSDictionary *f in faces) if ([f[@"uuid"] isEqualToString:targetUUID]) targetName = f[@"name"];
         NSMutableString *result = [NSMutableString stringWithFormat:
             @"Hermès faces queued (%lu added, store sequence %ld).\nSelected: %@\nSync messages queued: %lu\n\nNext: restart nanotimekitcompaniond (scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>), then open the Watch app on the iPhone.",
-            (unsigned long)added.count, seq, targetName, (unsigned long)msgs.count];
+            (unsigned long)added.count, seq, targetName, (unsigned long)(msgs.count - preexisting)];
         if (problems.count) [result appendFormat:@"\nWarnings: %@", [problems componentsJoinedByString:@"; "]];
         return result;
     }

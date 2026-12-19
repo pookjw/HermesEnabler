@@ -185,22 +185,31 @@ recommended until the ClockFace crash is resolved).
 ## Usage
 
 1. Install the app and its embedded watch app (same as the main README). Ensure
-   the iPhone is paired with the watch and has iCloud Drive available.
+   the iPhone is paired with the watch and has iCloud Drive available. If this
+   is the first time the watch is paired, open the Apple Watch app once so the
+   watch-face library store is initialized.
 2. Open **HermesEnabler** on the iPhone and tap **Enable All Hermès Faces**.
    The app writes the face store and queues the sync messages. (No daemon
    restart is possible from inside the sandboxed app.)
-3. Restart `nanotimekitcompaniond` on the iPhone from a Mac with `devicectl`:
+3. Restart `nanotimekitcompaniond` on the iPhone. From a Mac with `devicectl`:
 
    ```sh
    scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>
    ```
 
    The script kills `nanotimekitcompaniond`, launches the Watch app
-   (`com.apple.Bridge`) to start it again, and waits 16 seconds.
-4. Wake the watch. After the sync completes the watch switches to Hermès –
-   Faubourg Party (2025). The faces persist in the watch's face library across
-   normal restarts. Both faces are normal library entries and can be removed
-   from the watch face gallery at any time.
+   (`com.apple.Bridge`) to start it again, and waits 16 seconds. Without a Mac,
+   restarting the iPhone (then opening the Watch app once) restarts the daemon
+   as well.
+4. Wake the watch (keep it near the iPhone, unlocked if possible). After the
+   sync completes the watch switches to Hermès – Faubourg Party (2025). The
+   faces persist in the watch's face library across normal restarts. Both faces
+   are normal library entries and can be removed from the watch face gallery at
+   any time.
+
+Advanced defaults (set via `NSUserDefaults` / launch arguments, all optional):
+`HFSSelectUUID` chooses the face to select, `HFSWatchUUID` picks a specific
+per-device store when more than one watch is paired.
 
 ## Limitations
 
