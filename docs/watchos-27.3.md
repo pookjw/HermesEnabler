@@ -8,10 +8,6 @@ the reverse-engineering findings behind it.
 
 ## Screenshots
 
-HermesCompanion after tapping **Enable All Hermès Faces** (watchOS 27.3 / 24S310):
-
-![HermesCompanion with Enable All Hermès Faces button](screenshots/Screenshot%202026-12-19%20at%202.48.16%20PM.png)
-
 The Hermès watch face active on the Apple Watch Ultra 3:
 
 ![Hermès face active on Apple Watch](screenshots/incoming-E28B8D8E-0D22-4AEA-9F06-65536590421B.PNG)
