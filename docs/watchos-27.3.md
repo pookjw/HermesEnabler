@@ -189,8 +189,10 @@ recommended until the ClockFace crash is resolved).
    is the first time the watch is paired, open the Apple Watch app once so the
    watch-face library store is initialized.
 2. Open **HermesEnabler** on the iPhone and tap **Enable All Hermès Faces**.
-   The app writes the face store and queues the sync messages. (No daemon
-   restart is possible from inside the sandboxed app.)
+   The app writes the face store and queues the sync messages. The button only
+   runs when the paired watch reports watchOS 27.3; on watchOS 27.0 through
+   27.3 beta 1 keep using the original MobileGestalt flow. (No daemon restart
+   is possible from inside the sandboxed app.)
 3. Restart `nanotimekitcompaniond` on the iPhone. From a Mac with `devicectl`:
 
    ```sh

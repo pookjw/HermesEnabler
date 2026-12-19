@@ -153,6 +153,11 @@ struct ContentView: View {
 
     private func enableAllHermesFaces() {
         guard !isEnablingFaces else { return }
+        let watchVersion = watchManager.watchOSVersion
+        if watchVersion != "Unknown" && !watchVersion.hasPrefix("27.3") {
+            showMessage("The face-sync installer is intended for watchOS 27.3 (24S310). On watchOS \(watchVersion), use the existing MobileGestalt flow instead.")
+            return
+        }
         isEnablingFaces = true
         DispatchQueue.global(qos: .userInitiated).async {
             var message = "Unknown error."
