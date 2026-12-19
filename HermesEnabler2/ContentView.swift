@@ -23,6 +23,9 @@ struct ContentView: View {
                         NavigationLink { IntelligenceView(model: model) } label: {
                             Label("Siri & Intelligence", systemImage: "sparkles")
                         }
+                        NavigationLink { ModelNameView(model: model) } label: {
+                            Label("Model Name", systemImage: "applewatch")
+                        }
                     }
                     Section("Utilities") {
                         NavigationLink { BackupView(model: model) } label: {

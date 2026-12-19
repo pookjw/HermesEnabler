@@ -2197,6 +2197,317 @@ static BOOL bq_setMGCacheExtraStrings(NSDictionary<NSString *, NSString *> *chan
 static NSString * const kMGRegionCodeKey = @"h63QSdBCiT/z0WU6rdQv6Q";
 static NSString * const kMGSalesRegionKey = @"zHeENZu+wbg7PUprwNwBWg";
 static NSString * const kMGLegacySalesRegionKey = @"yK+xavymRGZ3xWc1tb8XDg";
+static NSString * const kMGMarketingProductNameKey = @"j9Th5smJpdztHwc+i39zIg";
+static NSString * const kMGMarketingNameKey = @"Z/dqyWS6OZTRy10UcmUAhw";
+static NSString * const kMGPhysicalHardwareNameKey = @"bbtR9jQx50Fv5Af/affNtA";
+static NSString * const kMGArtworkKey = @"oPeik/9e8lQWMszEjbPzng";
+static NSString * const kMGArtworkProductDescriptionKey = @"ArtworkDeviceProductDescription";
+static NSString * const kMGProductNameKey = @"ivIu8YTDnBSrYv/SN4G8Ag";
+static NSArray<NSString *> *bq_marketingNameKeys(void) {
+    return @[kMGMarketingProductNameKey, kMGMarketingNameKey, kMGPhysicalHardwareNameKey];
+}
+
+NSString *BQGetMarketingProductNameOverride(NSString **err) {
+    NSMutableDictionary *plist = BQLoadGestalt(err);
+    if (!plist) return nil;
+    NSDictionary *extra = plist[@"CacheExtra"];
+    if (![extra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt CacheExtra is missing or invalid.", nil);
+        return nil;
+    }
+    for (NSString *key in bq_marketingNameKeys()) {
+        id value = extra[key];
+        if (value) {
+            if (![value isKindOfClass:[NSString class]]) {
+                if (err) *err = NSLocalizedString(@"A model name field has an unsupported value type.", nil);
+                return nil;
+            }
+            return value;
+        }
+    }
+    NSDictionary *artwork = extra[kMGArtworkKey];
+    id artworkName = artwork[kMGArtworkProductDescriptionKey];
+    if (artworkName && ![artworkName isKindOfClass:[NSString class]]) {
+        if (err) *err = NSLocalizedString(@"The artwork model name has an unsupported value type.", nil);
+        return nil;
+    }
+    return artworkName;
+}
+
+BOOL BQSetMarketingProductNameOverride(NSString *name, NSString **err) {
+    NSString *trimmed = [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (![trimmed isKindOfClass:[NSString class]] || trimmed.length == 0 || trimmed.length > 64) {
+        if (err) *err = NSLocalizedString(@"Enter a name from 1 to 64 characters.", nil);
+        return NO;
+    }
+    if (!BQBackupExists()) {
+        if (err) *err = NSLocalizedString(@"Back up MobileGestalt first.", nil);
+        return NO;
+    }
+    NSMutableDictionary *plist = BQLoadGestalt(err);
+    if (!plist) return NO;
+    id cacheExtra = plist[@"CacheExtra"];
+    if (![cacheExtra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt CacheExtra is missing or invalid.", nil);
+        return NO;
+    }
+    NSMutableDictionary *updatedExtra = [cacheExtra mutableCopy];
+    for (NSString *key in bq_marketingNameKeys()) updatedExtra[key] = trimmed;
+    id oldArtwork = updatedExtra[kMGArtworkKey];
+    if (oldArtwork && ![oldArtwork isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"The MobileGestalt artwork description is not a dictionary.", nil);
+        return NO;
+    }
+    NSMutableDictionary *artwork = oldArtwork ? [oldArtwork mutableCopy] : [NSMutableDictionary dictionary];
+    artwork[kMGArtworkProductDescriptionKey] = trimmed;
+    updatedExtra[kMGArtworkKey] = artwork;
+    plist[@"CacheExtra"] = updatedExtra;
+    if (!BQSaveGestalt(plist, err)) return NO;
+    NSMutableDictionary *check = BQLoadGestalt(err);
+    NSDictionary *savedExtra = check[@"CacheExtra"];
+    for (NSString *key in bq_marketingNameKeys()) {
+        if (![savedExtra[key] isEqual:trimmed]) {
+            if (err) *err = NSLocalizedString(@"A model name override did not save the requested value.", nil);
+            return NO;
+        }
+    }
+    if (![savedExtra[kMGArtworkKey][kMGArtworkProductDescriptionKey] isEqual:trimmed]) {
+        if (err) *err = NSLocalizedString(@"The artwork model name did not save the requested value.", nil);
+        return NO;
+    }
+    BQLog(@"MG model name fields updated and verified");
+    return YES;
+}
+
+BOOL BQRestoreMarketingProductNameOverride(NSString **err) {
+    if (!BQBackupExists()) {
+        if (err) *err = NSLocalizedString(@"Back up MobileGestalt first.", nil);
+        return NO;
+    }
+    NSMutableDictionary *current = BQLoadGestalt(err);
+    if (!current) return NO;
+    NSDictionary *extra = current[@"CacheExtra"];
+    if (![extra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt CacheExtra is missing or invalid.", nil);
+        return NO;
+    }
+    NSDictionary *original = [NSDictionary dictionaryWithContentsOfFile:BQBackupPath()];
+    NSDictionary *originalExtra = original[@"CacheExtra"];
+    if (![originalExtra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"The initial backup has no valid CacheExtra dictionary.", nil);
+        return NO;
+    }
+    NSMutableDictionary *updatedExtra = [extra mutableCopy];
+    for (NSString *key in bq_marketingNameKeys()) {
+        id originalValue = originalExtra[key];
+        if (originalValue && ![originalValue isKindOfClass:[NSString class]]) {
+            if (err) *err = NSLocalizedString(@"An original model name field has an unsupported value type.", nil);
+            return NO;
+        }
+        if (originalValue) updatedExtra[key] = originalValue;
+        else [updatedExtra removeObjectForKey:key];
+    }
+    id originalArtworkValue = originalExtra[kMGArtworkKey];
+    id currentArtworkValue = updatedExtra[kMGArtworkKey];
+    if ((originalArtworkValue && ![originalArtworkValue isKindOfClass:[NSDictionary class]]) ||
+        (currentArtworkValue && ![currentArtworkValue isKindOfClass:[NSDictionary class]])) {
+        if (err) *err = NSLocalizedString(@"The original or current artwork value is not a dictionary.", nil);
+        return NO;
+    }
+    NSMutableDictionary *artwork = currentArtworkValue ? [currentArtworkValue mutableCopy] : [NSMutableDictionary dictionary];
+    id originalArtworkName = [originalArtworkValue isKindOfClass:[NSDictionary class]]
+        ? originalArtworkValue[kMGArtworkProductDescriptionKey] : nil;
+    if (originalArtworkName && ![originalArtworkName isKindOfClass:[NSString class]]) {
+        if (err) *err = NSLocalizedString(@"The original artwork model name has an unsupported value type.", nil);
+        return NO;
+    }
+    if (originalArtworkName) artwork[kMGArtworkProductDescriptionKey] = originalArtworkName;
+    else [artwork removeObjectForKey:kMGArtworkProductDescriptionKey];
+    if (artwork.count > 0 || originalArtworkValue) updatedExtra[kMGArtworkKey] = artwork;
+    else [updatedExtra removeObjectForKey:kMGArtworkKey];
+    current[@"CacheExtra"] = updatedExtra;
+    if (!BQSaveGestalt(current, err)) return NO;
+    NSMutableDictionary *check = BQLoadGestalt(err);
+    NSDictionary *savedExtra = check[@"CacheExtra"];
+    for (NSString *key in bq_marketingNameKeys()) {
+        id savedValue = savedExtra[key];
+        id originalValue = originalExtra[key];
+        if ((savedValue || originalValue) && ![savedValue isEqual:originalValue]) {
+            if (err) *err = NSLocalizedString(@"An original model name field could not be restored.", nil);
+            return NO;
+        }
+    }
+    NSDictionary *savedArtwork = savedExtra[kMGArtworkKey];
+    id savedArtworkName = savedArtwork[kMGArtworkProductDescriptionKey];
+    if ((savedArtworkName || originalArtworkName) && ![savedArtworkName isEqual:originalArtworkName]) {
+        if (err) *err = NSLocalizedString(@"The original artwork model name could not be restored.", nil);
+        return NO;
+    }
+    BQLog(@"MG model name fields restored from the initial backup");
+    return YES;
+}
+
+NSString *BQGetOSProductName(NSString **err) {
+    NSMutableDictionary *plist = BQLoadGestalt(err);
+    if (!plist) return nil;
+    NSDictionary *extra = plist[@"CacheExtra"];
+    if (![extra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt CacheExtra is missing or invalid.", nil);
+        return nil;
+    }
+    id value = extra[kMGProductNameKey];
+    if (value && ![value isKindOfClass:[NSString class]]) {
+        if (err) *err = NSLocalizedString(@"ProductName has an unsupported value type.", nil);
+        return nil;
+    }
+    return value;
+}
+
+BOOL BQSetOSProductName(NSString *name, NSString **err) {
+    NSString *trimmed = [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (![trimmed isKindOfClass:[NSString class]] || trimmed.length == 0 || trimmed.length > 64) {
+        if (err) *err = NSLocalizedString(@"Enter a product name from 1 to 64 characters.", nil);
+        return NO;
+    }
+    return bq_setMGCacheExtraStrings(@{ kMGProductNameKey: trimmed }, err);
+}
+
+BOOL BQRestoreOSProductName(NSString **err) {
+    if (!BQBackupExists()) {
+        if (err) *err = NSLocalizedString(@"Back up MobileGestalt first.", nil);
+        return NO;
+    }
+    NSMutableDictionary *current = BQLoadGestalt(err);
+    if (!current) return NO;
+    NSDictionary *extra = current[@"CacheExtra"];
+    NSDictionary *original = [NSDictionary dictionaryWithContentsOfFile:BQBackupPath()];
+    NSDictionary *originalExtra = original[@"CacheExtra"];
+    if (![extra isKindOfClass:[NSDictionary class]] || ![originalExtra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"Current or original MobileGestalt CacheExtra is invalid.", nil);
+        return NO;
+    }
+    id originalValue = originalExtra[kMGProductNameKey];
+    if (originalValue && ![originalValue isKindOfClass:[NSString class]]) {
+        if (err) *err = NSLocalizedString(@"The original ProductName has an unsupported value type.", nil);
+        return NO;
+    }
+    NSMutableDictionary *updated = [extra mutableCopy];
+    if (originalValue) updated[kMGProductNameKey] = originalValue;
+    else [updated removeObjectForKey:kMGProductNameKey];
+    current[@"CacheExtra"] = updated;
+    if (!BQSaveGestalt(current, err)) return NO;
+    NSMutableDictionary *check = BQLoadGestalt(err);
+    id savedValue = check[@"CacheExtra"][kMGProductNameKey];
+    if ((savedValue || originalValue) && ![savedValue isEqual:originalValue]) {
+        if (err) *err = NSLocalizedString(@"The original ProductName could not be restored.", nil);
+        return NO;
+    }
+    BQLog(@"MG ProductName restored from the initial backup");
+    return YES;
+}
+
+BOOL BQGetArtworkDeviceScaleFactor(NSInteger *scaleFactor, NSString **err) {
+    NSMutableDictionary *plist = BQLoadGestalt(err);
+    if (!plist) return NO;
+    NSDictionary *extra = plist[@"CacheExtra"];
+    if (![extra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt artwork settings are missing or invalid.", nil);
+        return NO;
+    }
+    NSDictionary *artwork = extra[kMGArtworkKey];
+    if (![artwork isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt artwork settings are missing or invalid.", nil);
+        return NO;
+    }
+    id value = artwork[@"ArtworkDeviceScaleFactor"];
+    if (![value isKindOfClass:[NSNumber class]]) {
+        if (err) *err = NSLocalizedString(@"ArtworkDeviceScaleFactor is missing or is not an integer.", nil);
+        return NO;
+    }
+    if (scaleFactor) *scaleFactor = [value integerValue];
+    return YES;
+}
+
+BOOL BQSetArtworkDeviceScaleFactor(NSInteger scaleFactor, NSString **err) {
+    if (scaleFactor < 1 || scaleFactor > 3) {
+        if (err) *err = NSLocalizedString(@"Artwork scale factor must be 1, 2, or 3.", nil);
+        return NO;
+    }
+    if (!BQBackupExists()) {
+        if (err) *err = NSLocalizedString(@"Back up MobileGestalt first.", nil);
+        return NO;
+    }
+    NSMutableDictionary *plist = BQLoadGestalt(err);
+    if (!plist) return NO;
+    NSDictionary *extra = plist[@"CacheExtra"];
+    if (![extra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt artwork settings are missing or invalid.", nil);
+        return NO;
+    }
+    id originalArtwork = extra[kMGArtworkKey];
+    if (![originalArtwork isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"MobileGestalt artwork settings are missing or invalid.", nil);
+        return NO;
+    }
+    NSMutableDictionary *artwork = [originalArtwork mutableCopy];
+    artwork[@"ArtworkDeviceScaleFactor"] = @(scaleFactor);
+    NSMutableDictionary *updatedExtra = [extra mutableCopy];
+    updatedExtra[kMGArtworkKey] = artwork;
+    plist[@"CacheExtra"] = updatedExtra;
+    if (!BQSaveGestalt(plist, err)) return NO;
+    NSInteger savedScale = 0;
+    if (!BQGetArtworkDeviceScaleFactor(&savedScale, err) || savedScale != scaleFactor) {
+        if (err && !*err) *err = NSLocalizedString(@"The artwork scale factor did not save as requested.", nil);
+        return NO;
+    }
+    BQLog(@"MG ArtworkDeviceScaleFactor updated to %ld", (long)scaleFactor);
+    return YES;
+}
+
+BOOL BQRestoreArtworkDeviceScaleFactor(NSString **err) {
+    if (!BQBackupExists()) {
+        if (err) *err = NSLocalizedString(@"Back up MobileGestalt first.", nil);
+        return NO;
+    }
+    NSMutableDictionary *current = BQLoadGestalt(err);
+    if (!current) return NO;
+    NSDictionary *extra = current[@"CacheExtra"];
+    NSDictionary *original = [NSDictionary dictionaryWithContentsOfFile:BQBackupPath()];
+    NSDictionary *originalExtra = original[@"CacheExtra"];
+    if (![extra isKindOfClass:[NSDictionary class]] || ![originalExtra isKindOfClass:[NSDictionary class]]) {
+        if (err) *err = NSLocalizedString(@"Current or original MobileGestalt artwork settings are invalid.", nil);
+        return NO;
+    }
+    NSDictionary *artwork = extra[kMGArtworkKey];
+    NSDictionary *originalArtwork = originalExtra[kMGArtworkKey];
+    if ((artwork && ![artwork isKindOfClass:[NSDictionary class]]) ||
+        (originalArtwork && ![originalArtwork isKindOfClass:[NSDictionary class]])) {
+        if (err) *err = NSLocalizedString(@"Current or original MobileGestalt artwork settings are invalid.", nil);
+        return NO;
+    }
+    id originalValue = originalArtwork[@"ArtworkDeviceScaleFactor"];
+    if (originalValue && ![originalValue isKindOfClass:[NSNumber class]]) {
+        if (err) *err = NSLocalizedString(@"The original artwork scale factor is not numeric.", nil);
+        return NO;
+    }
+    NSMutableDictionary *updatedArtwork = artwork ? [artwork mutableCopy] : [NSMutableDictionary dictionary];
+    if (originalValue) updatedArtwork[@"ArtworkDeviceScaleFactor"] = originalValue;
+    else [updatedArtwork removeObjectForKey:@"ArtworkDeviceScaleFactor"];
+    NSMutableDictionary *updatedExtra = [extra mutableCopy];
+    if (updatedArtwork.count > 0 || originalArtwork) updatedExtra[kMGArtworkKey] = updatedArtwork;
+    else [updatedExtra removeObjectForKey:kMGArtworkKey];
+    current[@"CacheExtra"] = updatedExtra;
+    if (!BQSaveGestalt(current, err)) return NO;
+    NSMutableDictionary *check = BQLoadGestalt(err);
+    NSDictionary *savedArtwork = check[@"CacheExtra"][kMGArtworkKey];
+    id savedValue = savedArtwork[@"ArtworkDeviceScaleFactor"];
+    if ((savedValue || originalValue) && ![savedValue isEqual:originalValue]) {
+        if (err) *err = NSLocalizedString(@"The original artwork scale factor could not be restored.", nil);
+        return NO;
+    }
+    BQLog(@"MG ArtworkDeviceScaleFactor restored from the initial backup");
+    return YES;
+}
 
 NSString *BQGetRegionCode(NSString **err) {
     NSMutableDictionary *plist = BQLoadGestalt(err);
