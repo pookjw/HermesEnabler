@@ -1,9 +1,5 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import Darwin
-
-@_silgen_name("HFSEnableAllHermesFacesUTF8")
-private func HFSEnableAllHermesFacesUTF8() -> UnsafeMutablePointer<CChar>!
 
 
 // MARK: - Content View
@@ -18,10 +14,28 @@ struct ContentView: View {
     @State private var shareURL: ShareItem?
     @State private var alertMessage = ""
     @State private var showingAlert = false
-    @State private var isEnablingFaces = false
 
     var body: some View {
+        Group {
+            if watchManager.buildVersion == "Unknown" {
+                WaitingForWatchView(watchManager: watchManager)
+            } else if WatchBuildSupport.isSupported(watchManager.buildVersion) {
+                mgView
+            } else {
+                FaceSyncView(watchManager: watchManager)
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                watchManager.refreshConnectionStatus()
+                if WatchBuildSupport.isSupported(watchManager.buildVersion) {
+                    watchManager.loadBackupHistory()
+                }
+            }
+        }
+    }
 
+    private var mgView: some View {
         NavigationStack {
 
             ScrollView {
@@ -70,11 +84,8 @@ struct ContentView: View {
         } message: {
             Text(alertMessage)
         }
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                watchManager.refreshConnectionStatus()
-                watchManager.loadBackupHistory()
-            }
+        .task {
+            watchManager.loadBackupHistory()
         }
     }
 
@@ -83,26 +94,6 @@ struct ContentView: View {
     private var actionButtons: some View {
 
         VStack(spacing: 12) {
-
-            Button {
-                enableAllHermesFaces()
-            } label: {
-                HStack(spacing: 8) {
-                    if isEnablingFaces {
-                        ProgressView()
-                            .tint(.white)
-                    }
-                    Label(
-                        "Enable All Hermès Faces",
-                        systemImage: "sparkles"
-                    )
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 5)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.orange)
-            .disabled(isEnablingFaces)
 
             Button {
                 showingImporter = true
@@ -146,29 +137,6 @@ struct ContentView: View {
                 .padding(.vertical, 5)
             }
             .buttonStyle(.bordered)
-        }
-    }
-
-    // MARK: - Enable Hermès faces
-
-    private func enableAllHermesFaces() {
-        guard !isEnablingFaces else { return }
-        let watchVersion = watchManager.watchOSVersion
-        if watchVersion != "Unknown" && !watchVersion.hasPrefix("27.3") {
-            showMessage("The face-sync installer is intended for watchOS 27.3 (24S310). On watchOS \(watchVersion), use the existing MobileGestalt flow instead.")
-            return
-        }
-        isEnablingFaces = true
-        DispatchQueue.global(qos: .userInitiated).async {
-            var message = "Unknown error."
-            if let ptr = HFSEnableAllHermesFacesUTF8() {
-                message = String(cString: ptr)
-                free(ptr)
-            }
-            DispatchQueue.main.async {
-                isEnablingFaces = false
-                showMessage(message)
-            }
         }
     }
 

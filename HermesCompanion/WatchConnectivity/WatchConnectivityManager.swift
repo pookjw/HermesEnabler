@@ -164,8 +164,6 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
     override init() {
         super.init()
 
-        loadBackupHistory()
-
         guard WCSession.isSupported() else {
             print("[WC] WatchConnectivity not supported")
             return
