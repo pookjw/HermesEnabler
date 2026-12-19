@@ -7,6 +7,17 @@
 > Supported on watchOS 27.0 through 27.3 beta 1.
 > If you’re using an unsupported watchOS version, use [Clocky](https://github.com/pookjw/Clocky).
 
+> **watchOS 27.3 (24S310) experimental face-sync path:** the MobileGestalt cache
+> write is blocked on 27.3 release, so the original unlock reports
+> "MobileGestalt Access Failed". On this build the two modern Hermès face bundles
+> (Faubourg Party 2025 and Fathom and Wonder 2026) can be installed via the
+> watch-face sync path instead: tap **Enable All Hermès Faces** in HermesCompanion
+> and reload `nanotimekitcompaniond` with
+> `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>`. Only the 2025 face
+> renders reliably; the 2026 face crashes ClockFace on 27.3 and the five older
+> Hermès bundle faces render black. See [docs/watchos-27.3.md](docs/watchos-27.3.md)
+> for details, requirements, and the reverse-engineering notes.
+
 ## Installation
 
 ### macOS

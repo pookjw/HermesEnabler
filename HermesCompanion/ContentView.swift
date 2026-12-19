@@ -1,5 +1,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import Darwin
+
+@_silgen_name("HFSEnableAllHermesFacesUTF8")
+private func HFSEnableAllHermesFacesUTF8() -> UnsafeMutablePointer<CChar>!
+
 
 // MARK: - Content View
 
@@ -13,6 +18,7 @@ struct ContentView: View {
     @State private var shareURL: ShareItem?
     @State private var alertMessage = ""
     @State private var showingAlert = false
+    @State private var isEnablingFaces = false
 
     var body: some View {
 
@@ -79,6 +85,26 @@ struct ContentView: View {
         VStack(spacing: 12) {
 
             Button {
+                enableAllHermesFaces()
+            } label: {
+                HStack(spacing: 8) {
+                    if isEnablingFaces {
+                        ProgressView()
+                            .tint(.white)
+                    }
+                    Label(
+                        "Enable All Hermès Faces",
+                        systemImage: "sparkles"
+                    )
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.orange)
+            .disabled(isEnablingFaces)
+
+            Button {
                 showingImporter = true
             } label: {
                 Label(
@@ -120,6 +146,24 @@ struct ContentView: View {
                 .padding(.vertical, 5)
             }
             .buttonStyle(.bordered)
+        }
+    }
+
+    // MARK: - Enable Hermès faces
+
+    private func enableAllHermesFaces() {
+        guard !isEnablingFaces else { return }
+        isEnablingFaces = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            var message = "Unknown error."
+            if let ptr = HFSEnableAllHermesFacesUTF8() {
+                message = String(cString: ptr)
+                free(ptr)
+            }
+            DispatchQueue.main.async {
+                isEnablingFaces = false
+                showMessage(message)
+            }
         }
     }
 
