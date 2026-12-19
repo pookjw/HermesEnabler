@@ -6,6 +6,22 @@ This document describes the watchOS 27.3 support added to HermesCompanion
 original MobileGestalt-cache approach, why it is needed on watchOS 27.3, and
 the reverse-engineering findings behind it.
 
+## Current companion/watch integration
+
+- The watch app checks the watchOS build version and opens the original
+  MobileGestalt flow only for watchOS 27.0 through 27.3 beta 1 builds. On other
+  builds it directs the user to HermesEnabler on the paired iPhone.
+- HermesCompanion hides the face-sync buttons on supported MG builds. When the
+  paired watch build is outside the supported list, it runs a runtime hotd0g
+  vulnerability probe (it does not decide from the iOS version) and, if the
+  probe succeeds, shows a dedicated face-sync view with **Enable All Hermès
+  Faces** and **Disable Hermès Faces** and no MG backup UI.
+- **Disable Hermès Faces** removes the two managed face entries from the phone
+  face store, drops their pending sync messages, and queues selection of the
+  previous non-Hermès face (or a fallback face). See
+  [`Research/FaceSync/README.md`](../Research/FaceSync/README.md) for the
+  runtime probe, build gate, observed crashes, and release limitations.
+
 ## Screenshots
 
 The Hermès watch face active on the Apple Watch Ultra 3:
