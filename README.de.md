@@ -12,8 +12,6 @@ Wenn deine Apple Watch dich auffordert, auf dem iPhone fortzufahren, folge diese
 
 **Unterstützte iOS-Versionen:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-**Wichtige Einschränkungen:** Dieser Weg zielt derzeit auf die Zifferblatt-Synchronisierung von watchOS 27.3 final (24S310). Auf 24S310 wurde nur für das Zifferblatt **Hermès – Faubourg Party (2025)** gemeldet, dass es korrekt dargestellt wird. Das Zifferblatt 2026 bringt `ClockFace` zum Absturz, die fünf älteren Hermès-Zifferblatt-Pakete werden schwarz dargestellt, und während der Tests wurde auch ein Absturz nach Auswahl des Zifferblatts 2025 unter watchOS 27.3 beta 1 (24S5284h) beobachtet. In diesem Modus gibt es keine MobileGestalt-Backup-Oberfläche. Verwende ihn nur auf einer Watch, die du wiederherstellen kannst.
-
 ### 1. Was du brauchst
 
 - Eine Apple Watch und ein gekoppeltes iPhone.

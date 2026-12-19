@@ -12,8 +12,6 @@ HermesEnabler 在 Apple Watch 上僅支援 **watchOS 27.0–27.3 beta 1**，在 
 
 **支援的 iOS 版本:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-**重要限制：** 此路徑目前針對 watchOS 27.3 正式版 (24S310) 的錶面同步路徑。在 24S310 上只有 **Hermès – Faubourg Party (2025)** 錶面被回報能正常顯示。2026 錶面會造成 `ClockFace` 當機，五個較舊的 Hermès 錶面套件顯示黑畫面，且在測試期間於 watchOS 27.3 beta 1 (24S5284h) 上選擇 2025 錶面時也觀察到當機。此模式沒有 MobileGestalt 備份介面。請僅在可復原的手錶上使用。
-
 ### 1. 你需要準備
 
 - 已配對的 Apple Watch 和 iPhone。

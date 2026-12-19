@@ -12,8 +12,6 @@ Si votre Apple Watch vous invite à poursuivre sur l’iPhone, suivez ce guide p
 
 **Versions d’iOS compatibles:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-**Limites importantes :** cette voie cible actuellement la synchronisation des cadrans de watchOS 27.3 final (24S310). Sur 24S310, seul le cadran **Hermès – Faubourg Party (2025)** est signalé comme s’affichant correctement. Le cadran 2026 fait planter `ClockFace`, les cinq anciens cadrans du paquet Hermès s’affichent en noir, et un plantage a aussi été observé lors de la sélection du cadran 2025 sur watchOS 27.3 beta 1 (24S5284h) pendant les tests. Ce mode ne comporte pas d’interface de sauvegarde MobileGestalt. Utilisez-le uniquement sur une montre que vous pouvez récupérer.
-
 ### 1. Ce qu’il vous faut
 
 - Une Apple Watch jumelée à un iPhone.

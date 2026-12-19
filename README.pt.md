@@ -12,8 +12,6 @@ Se o Apple Watch pedir para continuar no iPhone, siga este guia para sincronizar
 
 **Versões compatíveis do iOS:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-**Limites importantes:** esta rota atualmente visa o caminho de sincronização de mostradores do watchOS 27.3 final (24S310). No 24S310, apenas o mostrador **Hermès – Faubourg Party (2025)** foi relatado como exibindo corretamente. O mostrador 2026 causa falha no `ClockFace`, os cinco mostradores antigos do pacote Hermès aparecem pretos e também foi observada uma falha ao selecionar o mostrador 2025 no watchOS 27.3 beta 1 (24S5284h) durante os testes. Este modo não tem interface de backup do MobileGestalt. Use apenas em um Watch que você consiga recuperar.
-
 ### 1. O que você precisa
 
 - Um Apple Watch e um iPhone emparelhados.

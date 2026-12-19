@@ -12,8 +12,6 @@ If your watch asks you to continue on your iPhone, follow this guide to sync Her
 
 **Supported iOS versions:** iOS 17.0–27.3 and iOS 27.4 beta 1
 
-**Which faces work?** On watchOS 27.3 (24S310), only **Faubourg Party (2025)** has been reported to display correctly. The 2026 edition can crash the watch face, and five older faces show a black screen. The 2025 edition also crashed during testing on watchOS 27.3 beta 1. Use this feature only if you can recover your watch.
-
 ### 1. What you need
 
 - A paired Apple Watch and iPhone.

@@ -12,8 +12,6 @@ Nếu Apple Watch yêu cầu bạn tiếp tục trên iPhone, hãy làm theo hư
 
 **Phiên bản iOS được hỗ trợ:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-**Giới hạn quan trọng:** đường này hiện nhắm tới tuyến đồng bộ mặt đồng hồ của watchOS 27.3 chính thức (24S310). Trên 24S310, chỉ mặt **Hermès – Faubourg Party (2025)** được báo cáo hiển thị đúng. Mặt 2026 làm `ClockFace` bị crash, năm mặt Hermès cũ hiển thị màn hình đen, và trong quá trình thử nghiệm cũng quan sát thấy crash khi chọn mặt 2025 trên watchOS 27.3 beta 1 (24S5284h). Chế độ này không có giao diện sao lưu MobileGestalt. Chỉ dùng trên Watch có thể khôi phục.
-
 ### 1. Bạn cần gì
 
 - Apple Watch và iPhone đã ghép đôi.

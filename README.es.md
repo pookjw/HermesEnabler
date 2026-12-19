@@ -12,8 +12,6 @@ Si el Apple Watch te pide que continúes en el iPhone, sigue esta guía para sin
 
 **Versiones de iOS compatibles:** iOS 17.0–27.3, iOS 27.4 beta 1
 
-**Límites importantes:** esta ruta apunta actualmente a la ruta de sincronización de esferas de watchOS 27.3 final (24S310). En 24S310 solo se ha informado que se muestra correctamente la esfera **Hermès – Faubourg Party (2025)**. La esfera 2026 bloquea `ClockFace`, las cinco esferas antiguas del paquete Hermès se ven en negro y durante las pruebas también se observó un bloqueo al seleccionar la esfera 2025 en watchOS 27.3 beta 1 (24S5284h). Este modo no tiene interfaz de copia de seguridad de MobileGestalt. Úsalo solo en un reloj que puedas recuperar.
-
 ### 1. Qué necesitas
 
 - Un Apple Watch y un iPhone enlazados.
