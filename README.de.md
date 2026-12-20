@@ -87,3 +87,7 @@ Wenn du stattdessen mit Xcode aus dem Quellcode baust: Öffne [HermesEnabler2.xc
 - [Gester](https://github.com/sasobhabha/Gester)
 - [hotd0g](https://github.com/lostfnm/hotd0g)
 - [worse_query](https://github.com/forcequitOS/worse_query)
+
+---
+
+Benutzung auf eigene Gefahr.

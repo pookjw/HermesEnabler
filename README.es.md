@@ -87,3 +87,7 @@ Si prefieres compilar desde el código con Xcode: abre [HermesEnabler2.xcodeproj
 - [Gester](https://github.com/sasobhabha/Gester)
 - [hotd0g](https://github.com/lostfnm/hotd0g)
 - [worse_query](https://github.com/forcequitOS/worse_query)
+
+---
+
+Úsalo bajo tu propio riesgo.

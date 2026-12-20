@@ -87,3 +87,7 @@ If you build from source with Xcode instead: open [HermesEnabler2.xcodeproj](Her
 - [Gester](https://github.com/sasobhabha/Gester)
 - [hotd0g](https://github.com/lostfnm/hotd0g)
 - [worse_query](https://github.com/forcequitOS/worse_query)
+
+---
+
+Use at your own risk.

@@ -87,3 +87,7 @@ Nếu bạn tự biên dịch từ mã nguồn bằng Xcode: mở [HermesEnabler
 - [Gester](https://github.com/sasobhabha/Gester)
 - [hotd0g](https://github.com/lostfnm/hotd0g)
 - [worse_query](https://github.com/forcequitOS/worse_query)
+
+---
+
+Sử dụng với rủi ro của riêng bạn.

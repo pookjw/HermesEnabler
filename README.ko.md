@@ -87,3 +87,7 @@ Apple Watch에서 직접 Hermès 페이스를 활성화합니다. watchOS 버전
 - [Gester](https://github.com/sasobhabha/Gester)
 - [hotd0g](https://github.com/lostfnm/hotd0g)
 - [worse_query](https://github.com/forcequitOS/worse_query)
+
+---
+
+모든 사용은 본인 책임하에 진행하세요.

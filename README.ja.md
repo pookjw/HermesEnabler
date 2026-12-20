@@ -87,3 +87,7 @@ Apple Watch で直接 Hermès の文字盤を有効にします。watchOS のバ
 - [Gester](https://github.com/sasobhabha/Gester)
 - [hotd0g](https://github.com/lostfnm/hotd0g)
 - [worse_query](https://github.com/forcequitOS/worse_query)
+
+---
+
+ご利用は自己責任でお願いします。

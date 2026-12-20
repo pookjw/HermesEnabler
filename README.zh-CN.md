@@ -87,3 +87,7 @@ HermesEnabler 在 Apple Watch 上仅支持 **watchOS 27.0–27.3 beta 1**，在 
 - [Gester](https://github.com/sasobhabha/Gester)
 - [hotd0g](https://github.com/lostfnm/hotd0g)
 - [worse_query](https://github.com/forcequitOS/worse_query)
+
+---
+
+使用风险由你自己承担。
