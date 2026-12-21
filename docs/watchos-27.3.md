@@ -181,10 +181,11 @@ Hades and Secretariat are blocked even with a real set `collectionType = 5`, and
 the others need `collectionType == 5` which is tied to the protected
 `DeviceBrand`. HermesCompanion therefore installs only the 2025 and 2026 faces.
 
-## Known issue: Hermès 2026 crashes ClockFace
+## Known issue: selected Hermès faces crash ClockFace
 
-Selecting **Hermès – Fathom and Wonder (2026)** as the active face crashes
-`ClockFace.app` in a loop on watchOS 27.3:
+Selecting either injected Hermès face (2025 or 2026) as the active face on a
+non-Hermès watch crashes `ClockFace.app` repeatedly (roughly every 1–10
+minutes):
 
 ```
 -[CLKUIAnalogTimeViewConfiguration activeTickColor]: unrecognized selector
@@ -192,11 +193,52 @@ SmartStackUI -> ClockKitUI -[CLKUIDigitalClockView setConfiguration:] ->
 SIGABRT
 ```
 
-The button therefore installs both faces in the face library but selects
-**Hermès – Faubourg Party (2025)** by default. To select 2026 explicitly, set
-the string default `HFSSelectUUID` to
-`F1F2F3F4-1111-4222-8333-444444444444` before tapping the button (not
-recommended until the ClockFace crash is resolved).
+Root cause: `-[NTKFaceViewController _homeScreenClockViewClass]`
+(`NanoTimeKit 0x1c428dd64`) resolves the Smart Stack clock view class with
+`faceBundleForBundleIdentifier:onDevice:` (`0x1c417746c`, `forMigration = 0`),
+which returns `nil` for restricted Hermès face classes on a device whose
+`collectionType` is not `5`. `NSStringFromClass(nil)` is `nil`, so
+`SSUISClockAppearance` has no view class string while the Hermès face view still
+supplies a `CLKUIAnalogTimeViewConfiguration`. SmartStackUI keeps its default
+`CLKUIDigitalClockView` and passes the analog configuration to
+`-setConfiguration:` (`0x23f5c9f94`), which raises the unrecognized-selector
+exception. The `"forMigration": true` JSON flag only affects face decoding and
+does not reach this lookup.
+
+The **Add Hermès Faces** action therefore installs both faces into the face
+library but keeps the current non-Hermès face selected. Selecting a Hermès
+face is opt-in: set the string default `HFSSelectUUID` to
+`F2F3F4F5-2222-4333-8444-555555555555` (2025) or
+`F1F2F3F4-1111-4222-8333-444444444444` (2026) before tapping the button, or
+pick it in the Watch app. On a non-Hermès watch the crash loop only stops if
+the Smart Stack clock is switched to its digital style first, for as long as
+ClockFace keeps running (see the `PreferDigitalClock` workaround below).
+
+### Workaround: `PreferDigitalClock`
+
+The crash happens only when Smart StackUI keeps its default
+`CLKUIDigitalClockView` and feeds the Hermès analog configuration to it. If the
+`PreferDigitalClock` user default is true in the watch's `com.apple.NanoHomeScreen`
+preferences (the suite read by the ClockFace process), the appearance builder
+(`SmartStackUI 0x23f5c596c`) rewrites the clock appearance to a digital one
+with `clockViewClassString = "CLKUIDigitalClockView"` and
+`clockViewConfiguration = nil`. `-setConfiguration:` then receives `nil`, so the
+unrecognized-selector exception never fires and an injected Hermès 2025/2026
+face can stay active without killing ClockFace.
+
+Enable it on the watch by **long-pressing the clock in the Smart Stack header**
+(swipe up from the watch face) until the small status clock switches to the
+large digital clock; the gesture is handled by
+`-[StackCollectionViewHeaderView clockButtonLongPressed:]` (`0x23f5cbf4c`),
+which toggles `PreferDigitalClock` in `com.apple.NanoHomeScreen`. The value is
+only held by the running ClockFace process: ClockFace cannot persist the suite
+write (no `/var/mobile/Library/Preferences/com.apple.NanoHomeScreen.plist` is
+created), so the workaround is lost when ClockFace relaunches or the watch
+reboots. If a Hermès face is the active face at boot, the crash loop comes
+back; select a non-Hermès face (on the watch or in the Watch app) or redo the
+long-press to stop it. Long-pressing again switches the header back to the
+analog style and re-enables the crash loop while a Hermès face is the active
+face.
 
 ## Installation and usage
 
@@ -230,27 +272,25 @@ recommended until the ClockFace crash is resolved).
    watchOS 27.3 / 24S310. If the watch was just paired, open the Apple Watch app
    once and let it sync so the face library exists on the iPhone.
 
-### Step 2 — Tap "Enable All Hermès Faces"
+### Step 2 — Tap "Add Hermès Faces"
 
 1. Open **HermesEnabler** on the iPhone (unlock the phone, keep it near the
    watch).
-2. Tap the orange **Enable All Hermès Faces** button at the top of the screen.
-3. Wait for the alert. On success it reads, for example:
+2. Tap the orange **Add Hermès Faces** button.
+3. Wait for the alert. On success it reads:
 
    ```
-   Hermès faces queued (2 added, store sequence 2).
-   Selected: Hermès – Faubourg Party (2025)
-   Sync messages queued: 3
-
-   Next: restart nanotimekitcompaniond (scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>), then open the Watch app on the iPhone.
+   Your Hermès faces are ready to sync. Restart your iPhone, then open the Watch app with your Apple Watch nearby and unlocked.
    ```
 
-   The button has written the two face entries into the phone's watch-face
-   store and queued `AddFace` + `SelectFace` sync messages. It does not restart
-   the system daemon itself; that is step 3.
+   The button writes the two face entries into the phone's watch-face store and
+   queues `AddFace` sync messages. It keeps the current non-Hermès face selected
+   (and if a Hermès face is currently selected, it queues a `SelectFace` message
+   for the saved previous non-Hermès face). It does not restart the system
+   daemon itself; that is step 3.
 
-   If it says the faces are **already installed and active**, nothing needs to
-   be queued — continue to step 4 only if the watch is not showing the face.
+   If it says the faces are **already in your collection**, nothing needs to be
+   queued — continue to step 4 only if the watch has not synced yet.
 
 ### Step 3 — Restart `nanotimekitcompaniond`
 
@@ -284,9 +324,10 @@ messages on the next watch connection.
 
 1. Keep the watch near the iPhone and wake/unlock it. If the sync does not
    start, open the Watch app on the iPhone for a few seconds.
-2. Within a few seconds the watch switches to **Hermès – Faubourg Party
-   (2025)**. The face is now a normal library entry: it persists across watch
-   restarts and can be selected or removed from the watch face gallery.
+2. The faces appear in **My Faces** in the Watch app on the iPhone and in the
+   watch face gallery. Your current face stays selected. Selecting an added
+   Hermès face on a non-Hermès watch will make `ClockFace` restart repeatedly
+   (see "Known issue" above), so keep a non-Hermès face active.
 
 ### Troubleshooting
 
@@ -309,8 +350,11 @@ Optional failure logs live in the iPhone app's `Documents/hermes_face_sync.log`
 
 All optional, set through `NSUserDefaults` or launch arguments:
 
-- `HFSSelectUUID` — UUID of the face to select (`F2F3F4F5-2222-4333-8444-555555555555`
-  for 2025, default; `F1F2F3F4-1111-4222-8333-444444444444` for 2026).
+- `HFSSelectUUID` — optional UUID of a face to select explicitly. Unset by
+  default (no selection change). Setting it to a Hermès UUID
+  (`F2F3F4F5-2222-4333-8444-555555555555` for 2025 or
+  `F1F2F3F4-1111-4222-8333-444444444444` for 2026) selects that face, which
+  crashes `ClockFace` on non-Hermès watches.
 - `HFSWatchUUID` — choose a specific per-device store when more than one Apple
   Watch is paired.
 
@@ -323,8 +367,9 @@ app's face gallery; they are not tied to the HermesCompanion app.
 ## Limitations
 
 - The 5 older Hermès bundle faces cannot render on an Ultra 3 (see above).
-- The 2026 face crashes `ClockFace` on 24S310; only the 2025 face is selected
-  by default.
+- Both Hermès 2025 and 2026 crash `ClockFace` when selected as the active face
+  on a non-Hermès watch; the installer now keeps the current non-Hermès face
+  selected.
 - The hotd0g file-access primitive is an iPhone-side sandbox escape and may
   stop working on future iOS versions. It is used only from the phone app writable
   mobile-owned NanoTimeKit paths; no system files are modified.
