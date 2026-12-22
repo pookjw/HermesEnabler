@@ -11,7 +11,6 @@ import SwiftUI
 struct HermesEnabler2App: App {
     init() {
         WatchConnectivityManager.shared.activate()
-        _ = BQCoreInit()
     }
     
     var body: some Scene {

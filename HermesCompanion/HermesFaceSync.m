@@ -794,6 +794,11 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
             }
         }
 
+        if (removedUUIDs.count == 0) {
+            HFSLog(@"nothing to disable (removed=0 selected=%@)", curSelected);
+            return @"There are no Hermès faces to remove from this iPhone. If your watch still shows one, choose another face in the Watch app.";
+        }
+
         NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
         NSString *saved = [defs stringForKey:kHFSLastNonHermesUUIDKey];
         NSString *safeUUID = nil;
@@ -810,13 +815,6 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
                     break;
                 }
             }
-        }
-        BOOL selectionChange = safeUUID.length && ![curSelected isEqualToString:safeUUID];
-        BOOL forceSelect = safeUUID.length > 0;
-        BOOL changed = removedUUIDs.count > 0 || selectionChange || forceSelect;
-        if (!changed) {
-            HFSLog(@"nothing to disable (removed=0 selected=%@)", curSelected);
-            return @"There are no Hermès faces to remove from this iPhone. If your watch still shows one, choose another face in the Watch app.";
         }
 
         NSFileManager *fm = [NSFileManager defaultManager];
@@ -870,12 +868,8 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
             [problems addObject:@"no non-Hermès face found to select"];
         }
 
-        NSMutableArray<NSString *> *removeUUIDs = [removedUUIDs mutableCopy];
-        for (NSString *uuid in @[kHFSHermes2025UUID, kHFSHermes2026UUID]) {
-            if (![removeUUIDs containsObject:uuid]) [removeUUIDs addObject:uuid];
-        }
         NSUInteger queuedRemove = 0;
-        for (NSString *uuid in removeUUIDs) {
+        for (NSString *uuid in removedUUIDs) {
             [msgs addObject:@{@"message-type": @3, @"face-uuid": uuid}];
             queuedRemove += 1;
         }
