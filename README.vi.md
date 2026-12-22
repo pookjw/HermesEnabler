@@ -34,9 +34,9 @@ Nếu bạn tự biên dịch bằng Xcode: mở [HermesEnabler2.xcodeproj](Herm
 
 1. Giữ Watch đã ghép nối ở gần iPhone, đã mở khóa và mở **HermesEnabler** trên iPhone.
 2. Đợi ứng dụng iPhone hiển thị **Checking if this iPhone can sync watch faces…**. Nếu hiện **Ready to Sync**, hãy tiếp tục. Nếu hiện **Sync Unavailable**, đường này không dùng được trên iPhone này; hãy khởi động lại iPhone và thử lại, hoặc dùng [Clocky](https://github.com/pookjw/Clocky).
-3. Nhấn **Add Hermès Faces** và đọc thông báo. Ứng dụng thêm hai mục Hermès vào kho mặt đồng hồ của iPhone và xếp hàng các tin nhắn đồng bộ; mặt được chọn mặc định là **Hermès – Faubourg Party (2025)**.
+3. Nhấn **Add Hermès Faces** và đọc thông báo. Đồng hồ sẽ không tự động chuyển sang mặt mới.
 4. Khởi động lại dịch vụ đồng hành trên iPhone. Cách dễ nhất cho hầu hết người dùng là khởi động lại iPhone, mở khóa rồi mở ứng dụng **Watch** một lần. Nếu có Mac kết nối với iPhone, bạn có thể chạy `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` từ kho mã.
-5. Giữ Watch ở gần iPhone đã mở khóa và đánh thức nó. Watch sẽ chuyển sang **Hermès – Faubourg Party (2025)**. Nếu không, hãy mở ứng dụng Watch trên iPhone vài giây rồi đánh thức Watch lại.
+5. Trong ứng dụng **Watch** trên iPhone, hãy kiểm tra xem các mặt đồng hồ Hermès đã xuất hiện trong **Mặt đồng hồ của tôi** chưa.
 6. Nếu mặt đồng hồ bị crash hoặc hiện đen, hãy mở ứng dụng **Watch** trên iPhone và chọn mặt khác trong **My Faces** / Face Gallery. Bạn cũng có thể xóa các mục Hermès khỏi thư viện mặt đồng hồ tại đó.
 
 ### 4. Hoàn tác thay đổi đồng bộ mặt đồng hồ

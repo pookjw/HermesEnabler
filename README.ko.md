@@ -34,9 +34,9 @@ Apple Watch에 iPhone에서 계속하라는 안내가 나오면 이 가이드를
 
 1. 페어링된 Watch를 iPhone 가까이에 두고 잠금 해제한 상태에서 iPhone의 **HermesEnabler**를 엽니다.
 2. iPhone 앱에 **Checking if this iPhone can sync watch faces…**가 표시될 때까지 기다립니다. **Ready to Sync**이 나오면 계속 진행하세요. **Sync Unavailable**이 나오면 이 iPhone에서는 이 경로를 쓸 수 없습니다. iPhone을 재시동해 다시 시도하거나 [Clocky](https://github.com/pookjw/Clocky)를 사용하세요.
-3. **Add Hermès Faces**를 누르고 안내를 확인합니다. 기본으로 선택되는 페이스는 **Hermès – Faubourg Party (2025)**입니다.
+3. **Add Hermès Faces**를 누르고 안내를 확인합니다. 추가한 페이스로 자동 전환되지는 않습니다.
 4. iPhone의 컴패니언 서비스를 재시작합니다. 대부분의 사용자에게는 iPhone을 재시동한 뒤 잠금 해제하고 **Watch** 앱을 한 번 여는 방법이 가장 쉽습니다. Mac이 iPhone에 연결되어 있다면 저장소에서 `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>`를 실행해도 됩니다.
-5. 잠금 해제된 iPhone 가까이에 Watch를 두고 깨웁니다. Watch가 **Hermès – Faubourg Party (2025)**로 바뀌어야 합니다. 바뀌지 않으면 iPhone에서 Watch 앱을 몇 초간 연 뒤 Watch를 다시 깨우세요.
+5. iPhone의 **Watch** 앱에서 **나의 페이스**에 Hermès 페이스가 추가됐는지 확인하세요.
 6. Watch 페이스가 크래시하거나 검게 보이면 iPhone의 **Watch** 앱을 열어 **My Faces** / Face Gallery에서 다른 페이스를 선택하세요. 거기서 Hermès 항목을 삭제해도 됩니다.
 
 ### 4. 페이스 동기화 변경 되돌리기

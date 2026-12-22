@@ -34,9 +34,9 @@ HermesEnabler 在 Apple Watch 上僅支援 **watchOS 27.0–27.3 beta 1**，在 
 
 1. 讓配對的手錶靠近 iPhone 並處於解鎖狀態，然後在 iPhone 上開啟 **HermesEnabler**。
 2. 等待 iPhone App 顯示 **Checking if this iPhone can sync watch faces…**。若顯示 **Ready to Sync** 則繼續；若顯示 **Sync Unavailable**，則該 iPhone 無法使用此路徑，請重新啟動 iPhone 後重試，或使用 [Clocky](https://github.com/pookjw/Clocky)。
-3. 按一下 **Add Hermès Faces** 並閱讀提示。App 會將兩個 Hermès 項目加入 iPhone 的手錶錶面儲存並排入同步訊息；預設選擇的錶面是 **Hermès – Faubourg Party (2025)**。
+3. 按一下 **Add Hermès Faces** 並閱讀提示。手錶不會自動切換到新加入的錶面。
 4. 重新啟動 iPhone 的配套服務。對大多數使用者來說最簡單的方法是重新啟動 iPhone，解鎖後開啟一次 **Watch** App。如果你有連接到 iPhone 的 Mac，也可以在儲存庫中執行 `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>`。
-5. 將手錶放在已解鎖的 iPhone 附近並喚醒它。手錶應切換到 **Hermès – Faubourg Party (2025)**。如果沒有切換，請在 iPhone 上開啟 Watch App 幾秒鐘，然後再次喚醒手錶。
+5. 在 iPhone 上打開 **Watch** App，查看 **我的錶面** 中是否已加入 Hermès 錶面。
 6. 如果手錶錶面當機或顯示黑畫面，請在 iPhone 上開啟 **Watch** App，在 **My Faces** / Face Gallery 中選擇其他錶面。也可以在那裡刪除 Hermès 項目。
 
 ### 4. 復原錶面同步變更

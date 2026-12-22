@@ -34,9 +34,9 @@ Apple Watch に iPhone で続けるよう案内が表示されたら、この手
 
 1. ペアリングされた Watch を iPhone の近くに置いてロック解除し、iPhone で **HermesEnabler** を開きます。
 2. iPhone アプリに **Checking if this iPhone can sync watch faces…** が表示されるまで待ちます。**Ready to Sync** と表示されたら次へ進みます。**Sync Unavailable** の場合はこの iPhone ではこの経路を使えません。iPhone を再起動して再試行するか、[Clocky](https://github.com/pookjw/Clocky) を使用してください。
-3. **Add Hermès Faces** を押してアラートを確認します。アプリは iPhone の watch-face ストアに Hermès の 2 項目を追加し、同期メッセージをキューに入れます。既定で選択される文字盤は **Hermès – Faubourg Party (2025)** です。
+3. **Add Hermès Faces** を押してアラートを確認します。追加した文字盤には自動で切り替わりません。
 4. iPhone のコンパニオンサービスを再起動します。多くの場合は iPhone を再起動してロック解除し、**Watch** アプリを一度開くのが最も簡単です。iPhone に接続した Mac がある場合は、リポジトリで `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` を実行しても構いません。
-5. ロック解除した iPhone の近くに Watch を置いて起こします。Watch は **Hermès – Faubourg Party (2025)** に切り替わるはずです。切り替わらない場合は iPhone で Watch アプリを数秒開き、Watch をもう一度起こしてください。
+5. iPhone の **Watch** アプリで、**マイ文字盤** に Hermès の文字盤が追加されたことを確認します。
 6. Watch の文字盤がクラッシュしたり黒画面になったりする場合は、iPhone の **Watch** アプリを開き、**My Faces** / Face Gallery で別の文字盤を選びます。そこで Hermès の項目を削除することもできます。
 
 ### 4. フェイス同期の変更を元に戻す

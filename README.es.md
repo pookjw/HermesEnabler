@@ -34,9 +34,9 @@ Si compilas desde el código con Xcode: abre [HermesEnabler2.xcodeproj](HermesEn
 
 1. Mantén el reloj emparejado cerca del iPhone, desbloqueado, y abre **HermesEnabler** en el iPhone.
 2. Espera a que la app del iPhone muestre **Checking if this iPhone can sync watch faces…**. Si muestra **Ready to Sync**, continúa. Si muestra **Sync Unavailable**, esta ruta no se puede usar en este iPhone; reinicia el iPhone y vuelve a intentarlo, o usa [Clocky](https://github.com/pookjw/Clocky).
-3. Pulsa **Add Hermès Faces** y lee el aviso. La app añade las dos entradas de Hermès al almacén de esferas del iPhone y pone en cola los mensajes de sincronización; la esfera seleccionada por defecto es **Hermès – Faubourg Party (2025)**.
+3. Pulsa **Add Hermès Faces** y lee el aviso. Las nuevas esferas no se seleccionan automáticamente.
 4. Reinicia el servicio complementario del iPhone. La forma más sencilla para la mayoría es reiniciar el iPhone, desbloquearlo y abrir la app **Watch** una vez. Si tienes un Mac conectado al iPhone, puedes ejecutar `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` desde el repositorio.
-5. Mantén el reloj cerca del iPhone desbloqueado y despiértalo. El reloj debería cambiar a **Hermès – Faubourg Party (2025)**. Si no cambia, abre la app Watch en el iPhone unos segundos y vuelve a despertar el reloj.
+5. Comprueba que las esferas Hermès aparezcan en **Mis esferas** en la app **Watch** del iPhone.
 6. Si la esfera del reloj se bloquea o se ve negra, abre la app **Watch** en el iPhone y elige otra esfera en **My Faces** / Face Gallery. También puedes eliminar las entradas de Hermès desde la galería de esferas.
 
 ### 4. Deshaz los cambios de sincronización de esferas

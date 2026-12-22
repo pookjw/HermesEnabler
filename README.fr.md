@@ -34,9 +34,9 @@ Si vous compilez depuis le code avec Xcode : ouvrez [HermesEnabler2.xcodeproj](H
 
 1. Gardez la montre associée près de l’iPhone, déverrouillée, et ouvrez **HermesEnabler** sur l’iPhone.
 2. Attendez que l’app iPhone affiche **Checking if this iPhone can sync watch faces…**. Si elle affiche **Ready to Sync**, continuez. Si elle affiche **Sync Unavailable**, cette voie n’est pas utilisable sur cet iPhone ; redémarrez l’iPhone et réessayez, ou utilisez [Clocky](https://github.com/pookjw/Clocky).
-3. Touchez **Add Hermès Faces** et lisez l’alerte. L’app ajoute les deux entrées Hermès au stockage de cadrans de l’iPhone et met en file les messages de synchronisation ; le cadran sélectionné par défaut est **Hermès – Faubourg Party (2025)**.
+3. Touchez **Add Hermès Faces** et lisez l’alerte. Les nouveaux cadrans ne sont pas sélectionnés automatiquement.
 4. Redémarrez le service compagnon de l’iPhone. Le plus simple pour la plupart des utilisateurs est de redémarrer l’iPhone, de le déverrouiller et d’ouvrir une fois l’app **Watch**. Si vous avez un Mac connecté à l’iPhone, vous pouvez aussi exécuter `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` depuis le dépôt.
-5. Gardez la montre près de l’iPhone déverrouillé et réveillez-la. La montre doit passer à **Hermès – Faubourg Party (2025)**. Sinon, ouvrez l’app Watch sur l’iPhone quelques secondes puis réveillez à nouveau la montre.
+5. Dans l’app **Watch** sur votre iPhone, vérifiez que les cadrans Hermès figurent dans **Mes cadrans**.
 6. Si le cadran de la montre plante ou s’affiche en noir, ouvrez l’app **Watch** sur l’iPhone et choisissez un autre cadran dans **My Faces** / Face Gallery. Vous pouvez aussi y supprimer les entrées Hermès de la galerie.
 
 ### 4. Annuler les modifications de synchronisation des cadrans

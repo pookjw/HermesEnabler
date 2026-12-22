@@ -34,9 +34,9 @@ Se compilar com o Xcode: abra o [HermesEnabler2.xcodeproj](HermesEnabler2.xcodep
 
 1. Mantenha o Watch pareado perto do iPhone, desbloqueado, e abra o **HermesEnabler** no iPhone.
 2. Aguarde o app do iPhone mostrar **Checking if this iPhone can sync watch faces…**. Se mostrar **Ready to Sync**, continue. Se mostrar **Sync Unavailable**, esta rota não pode ser usada neste iPhone; reinicie o iPhone e tente novamente, ou use o [Clocky](https://github.com/pookjw/Clocky).
-3. Toque em **Add Hermès Faces** e leia o alerta. O app adiciona as duas entradas Hermès ao armazenamento de mostradores do iPhone e enfileira as mensagens de sincronização; o mostrador selecionado por padrão é **Hermès – Faubourg Party (2025)**.
+3. Toque em **Add Hermès Faces** e leia o alerta. Os novos mostradores não são selecionados automaticamente.
 4. Reinicie o serviço complementar do iPhone. Para a maioria dos usuários, o mais fácil é reiniciar o iPhone, desbloqueá-lo e abrir o app **Watch** uma vez. Se tiver um Mac conectado ao iPhone, você também pode executar `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` no repositório.
-5. Mantenha o Watch perto do iPhone desbloqueado e desperte-o. O Watch deve mudar para **Hermès – Faubourg Party (2025)**. Se não mudar, abra o app Watch no iPhone por alguns segundos e desperte o Watch novamente.
+5. No app **Watch** do iPhone, confira se os mostradores Hermès aparecem em **Meus Mostradores**.
 6. Se o mostrador do Watch travar ou ficar preto, abra o app **Watch** no iPhone e escolha outro mostrador em **My Faces** / Face Gallery. Você também pode remover as entradas Hermès da galeria de mostradores por lá.
 
 ### 4. Desfaça as alterações de sincronização de mostradores

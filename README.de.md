@@ -34,9 +34,9 @@ Wenn du mit Xcode aus dem Quellcode baust: Öffne [HermesEnabler2.xcodeproj](Her
 
 1. Halte die gekoppelte Watch in der Nähe des iPhones, entsperrt, und öffne **HermesEnabler** auf dem iPhone.
 2. Warte, bis die iPhone-App **Checking if this iPhone can sync watch faces…** anzeigt. Wenn **Ready to Sync** erscheint, fahre fort. Wenn **Sync Unavailable** erscheint, kann dieser Weg auf diesem iPhone nicht verwendet werden; starte das iPhone neu und versuche es erneut oder verwende [Clocky](https://github.com/pookjw/Clocky).
-3. Tippe auf **Add Hermès Faces** und lies den Hinweis. Die App fügt die beiden Hermès-Einträge zum Zifferblattspeicher des iPhones hinzu und stellt die Synchronisierungsnachrichten in die Warteschlange; standardmäßig ausgewählt ist **Hermès – Faubourg Party (2025)**.
+3. Tippe auf **Add Hermès Faces** und lies den Hinweis. Die neuen Zifferblätter werden nicht automatisch ausgewählt.
 4. Starte den Companion-Dienst des iPhones neu. Am einfachsten ist es für die meisten Nutzer, das iPhone neu zu starten, zu entsperren und die **Watch**-App einmal zu öffnen. Wenn du einen mit dem iPhone verbundenen Mac hast, kannst du stattdessen `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` im Repository ausführen.
-5. Halte die Watch in der Nähe des entsperrten iPhones und wecke sie. Die Watch sollte zu **Hermès – Faubourg Party (2025)** wechseln. Falls nicht, öffne die Watch-App auf dem iPhone einige Sekunden und wecke die Watch erneut.
+5. Prüfe in der **Watch**-App auf dem iPhone, ob die Hermès-Zifferblätter unter **Meine Zifferblätter** erscheinen.
 6. Wenn das Zifferblatt abstürzt oder schwarz bleibt, öffne die **Watch**-App auf dem iPhone und wähle unter **My Faces** / Face Gallery ein anderes Zifferblatt. Dort kannst du auch die Hermès-Einträge aus der Galerie entfernen.
 
 ### 4. Zifferblatt-Synchronisierung rückgängig machen

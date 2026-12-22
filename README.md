@@ -34,9 +34,9 @@ If you build from source with Xcode instead: open [HermesEnabler2.xcodeproj](Her
 
 1. Keep the paired Watch near the iPhone, unlocked, and open **HermesEnabler** on the iPhone.
 2. Wait for the iPhone app to show **Checking if this iPhone can sync watch faces…**. If it shows **Ready to Sync**, continue. If it shows **Sync Unavailable**, this path cannot be used on this iPhone; restart the iPhone and retry, or use [Clocky](https://github.com/pookjw/Clocky).
-3. Tap **Add Hermès Faces** and read the alert. The app adds the two Hermès entries to the iPhone's watch-face store and queues the sync messages; the default selected face is **Hermès – Faubourg Party (2025)**.
+3. Tap **Add Hermès Faces** and read the alert. The new faces won’t be selected automatically.
 4. Restart the iPhone's companion service. The easiest way for most users is to restart the iPhone, unlock it, and open the **Watch** app once. If you have a Mac connected to the iPhone, you can instead run `scripts/reload_nanotimekitcompaniond.sh <iPhone-UDID>` from the repository.
-5. Keep the Watch near the unlocked iPhone and wake it. The Watch should switch to **Hermès – Faubourg Party (2025)**. If it does not, open the Watch app on the iPhone for a few seconds and wake the Watch again.
+5. Check **My Faces** in the **Watch** app on your iPhone for the new Hermès faces.
 6. If the Watch face crashes or shows black, open the **Watch** app on the iPhone and choose another face in **My Faces** / Face Gallery. You can also remove the Hermès entries from the face gallery there.
 
 ### 4. Undo the face-sync changes
