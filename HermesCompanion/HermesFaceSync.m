@@ -31,11 +31,18 @@
 static NSString *const kHFSRoot = @"/private/var/mobile/Library/NanoTimeKit";
 static NSString *const kHFSHermes2025UUID = @"F2F3F4F5-2222-4333-8444-555555555555";
 static NSString *const kHFSHermes2026UUID = @"F1F2F3F4-1111-4222-8333-444444444444";
+
 static NSString *const kHFSLastNonHermesUUIDKey = @"HFSLastNonHermesUUID";
 
 static BOOL HFSIsHermesFaceUUID(NSString *uuid) {
     return [uuid isEqualToString:kHFSHermes2025UUID] || [uuid isEqualToString:kHFSHermes2026UUID];
 }
+static NSNumber *HFSStyleForUUID(NSArray *manifest, NSString *uuid) {
+    for (id e in manifest) if ([e isKindOfClass:[NSDictionary class]] && [e[@"uuid"] isEqual:uuid]) return e[@"style"];
+    return nil;
+}
+
+static BOOL HFSManifestHasUUID(NSArray *manifest, NSString *uuid);
 
 @protocol HFSVoiceShortcuts <NSObject>
 - (void)resolveBookmarkData:(NSData *)data completion:(void (^)(id wrapper, NSData *bookmark, NSError *error))completion;
@@ -552,11 +559,17 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
               @"name": @"Hermès – Faubourg Party (2025)",
               @"json": @"{\"bundle id\":\"com.apple.NTKHermes2025FaceBundle\",\"analytics id\":\"hermes2025\",\"face type\":\"bundle\",\"forMigration\":true,\"version\":4}"},
         ];
-        // Hermès 2026 crashes ClockFace on watchOS 27.3 (Smart Stack /
-        // CLKUIAnalogTimeViewConfiguration), so default to the stable 2025 face.
-        NSString *targetUUID = kHFSHermes2025UUID;
+        // Selecting either injected Hermès face crashes ClockFace on non-Hermès
+        // hardware. NTKFaceViewController -_homeScreenClockViewClass uses the
+        // restricted-aware bundle lookup (forMigration = 0), which returns nil
+        // because Hermes2025Face/Hermes2026Face implement +isRestrictedForDevice:
+        // and reject a non-Hermès collectionType. SmartStackUI then falls back to
+        // its default CLKUIDigitalClockView and applies the face view's analog
+        // CLKUIAnalogTimeViewConfiguration to it, raising
+        // "-[CLKUIAnalogTimeViewConfiguration activeTickColor]: unrecognized
+        // selector" in a loop. Install the faces into the library and leave a
+        // non-Hermès face selected; selecting one stays opt-in via HFSSelectUUID.
         NSString *overrideUUID = [[NSUserDefaults standardUserDefaults] stringForKey:@"HFSSelectUUID"];
-        if (overrideUUID.length) targetUUID = overrideUUID;
 
         NSString *manifestPath = [libBase stringByAppendingPathComponent:@"manifest.plist"];
         NSData *md = [NSData dataWithContentsOfFile:manifestPath];
@@ -576,6 +589,26 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
         // disable action can restore it without guessing.
         if (curSelected.length && !HFSIsHermesFaceUUID(curSelected)) {
             [[NSUserDefaults standardUserDefaults] setObject:curSelected forKey:kHFSLastNonHermesUUIDKey];
+        }
+        NSString *targetUUID = nil;
+        if (overrideUUID.length) {
+            targetUUID = overrideUUID;
+        } else if (curSelected.length && !HFSIsHermesFaceUUID(curSelected) && [HFSStyleForUUID(manifest, curSelected) integerValue] != 44) {
+            targetUUID = curSelected;
+        } else {
+            NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:kHFSLastNonHermesUUIDKey];
+            if (saved.length && !HFSIsHermesFaceUUID(saved) && HFSManifestHasUUID(manifest, saved) && [HFSStyleForUUID(manifest, saved) integerValue] != 44) {
+                targetUUID = saved;
+            } else {
+                for (id entry in manifest) {
+                    if ([entry isKindOfClass:[NSDictionary class]] &&
+                        [entry[@"uuid"] isKindOfClass:[NSString class]] &&
+                        !HFSIsHermesFaceUUID(entry[@"uuid"]) && [entry[@"style"] integerValue] != 44) {
+                        targetUUID = entry[@"uuid"];
+                        break;
+                    }
+                }
+            }
         }
 
         NSMutableArray<NSDictionary *> *added = [NSMutableArray array];
@@ -606,7 +639,8 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
             }
         }
 
-        BOOL selectionChange = ![curSelected isEqualToString:targetUUID];
+        BOOL legacyTarget = targetUUID.length && !HFSIsHermesFaceUUID(targetUUID) && ([HFSStyleForUUID(manifest, targetUUID) integerValue] != 44);
+        BOOL selectionChange = targetUUID.length && (![curSelected isEqualToString:targetUUID] || legacyTarget);
         BOOL changed = (added.count > 0) || selectionChange;
         if (!changed) {
             if (seq <= statusSeq) {
@@ -624,8 +658,10 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
             HFSWriteFile(manifestPath, nm);
         }
         HFSWriteFile(seqPath, [seqStr dataUsingEncoding:NSUTF8StringEncoding]);
-        HFSWriteFile([libBase stringByAppendingPathComponent:@"selected-uuid.string"], [targetUUID dataUsingEncoding:NSUTF8StringEncoding]);
-        HFSWriteFile([libBase stringByAppendingPathComponent:@"selected-uuid-sequence-id.string"], [seqStr dataUsingEncoding:NSUTF8StringEncoding]);
+        if (selectionChange) {
+            HFSWriteFile([libBase stringByAppendingPathComponent:@"selected-uuid.string"], [targetUUID dataUsingEncoding:NSUTF8StringEncoding]);
+            HFSWriteFile([libBase stringByAppendingPathComponent:@"selected-uuid-sequence-id.string"], [seqStr dataUsingEncoding:NSUTF8StringEncoding]);
+        }
 
         NSString *outgoingPath = [syncDir stringByAppendingPathComponent:@"outgoing-messages.plist"];
         NSMutableArray<NSDictionary *> *msgs = [NSMutableArray array];
@@ -645,21 +681,23 @@ static NSString *HFSEnableAllHermesFacesImpl(void) {
             }
             [msgs addObject:@{@"message-type": @0, @"face-uuid": f[@"uuid"], @"payload-id": pid}];
         }
-        NSData *selData = HFSSelectFacePayload(targetUUID);
-        if (selData.length) {
-            NSString *spid = [[NSUUID UUID] UUIDString];
-            if (!HFSWriteFile([msgPayloads stringByAppendingPathComponent:[spid stringByAppendingPathExtension:@"data"]], selData)) {
-                [problems addObject:@"SelectFace payload write failed"];
+        if (selectionChange) {
+            NSData *selData = HFSSelectFacePayload(targetUUID);
+            if (selData.length) {
+                NSString *spid = [[NSUUID UUID] UUIDString];
+                if (!HFSWriteFile([msgPayloads stringByAppendingPathComponent:[spid stringByAppendingPathExtension:@"data"]], selData)) {
+                    [problems addObject:@"SelectFace payload write failed"];
+                }
+                [msgs addObject:@{@"message-type": @4, @"payload-id": spid}];
+            } else {
+                [problems addObject:@"invalid selected UUID"];
             }
-            [msgs addObject:@{@"message-type": @4, @"payload-id": spid}];
-        } else {
-            [problems addObject:@"invalid selected UUID"];
         }
         NSData *outData = [NSPropertyListSerialization dataWithPropertyList:msgs format:NSPropertyListXMLFormat_v1_0 options:0 error:nil];
         BOOL ow = HFSWriteFile(outgoingPath, outData);
         if (!ow) [problems addObject:@"outgoing queue write failed"];
-        HFSLog(@"added=%lu seq=%ld selected=%@ newMsgs=%lu totalMsgs=%lu outgoingWrite=%d problems=%@",
-               (unsigned long)added.count, seq, targetUUID, (unsigned long)(msgs.count - preexisting), (unsigned long)msgs.count, ow, problems);
+        HFSLog(@"added=%lu seq=%ld selected=%@ selectionChange=%d newMsgs=%lu totalMsgs=%lu outgoingWrite=%d problems=%@",
+               (unsigned long)added.count, seq, targetUUID, selectionChange, (unsigned long)(msgs.count - preexisting), (unsigned long)msgs.count, ow, problems);
 
         if (problems.count) return @"Some changes may be incomplete. Open the Watch app to check My Faces. If your watch stops responding, choose another face from your iPhone.";
         return @"Your Hermès faces are ready to sync. Restart your iPhone, then open the Watch app with your Apple Watch nearby and unlocked.";
@@ -686,8 +724,11 @@ static BOOL HFSManifestHasUUID(NSArray *manifest, NSString *uuid) {
 // forced Hermès faces. SelectFace payloads are the raw UTF-8 UUID of the target.
 static BOOL HFSMessageTargetsHermesFace(NSDictionary *message, NSString *msgPayloads) {
     if (![message isKindOfClass:[NSDictionary class]]) return NO;
-    if (HFSIsHermesFaceUUID(message[@"face-uuid"])) return YES;
     NSNumber *type = message[@"message-type"];
+    // RemoveFace (3) messages target the Hermès UUIDs but must be kept: they
+    // are what removes the crash-prone faces from the watch library.
+    if ([type integerValue] == 3) return NO;
+    if (HFSIsHermesFaceUUID(message[@"face-uuid"])) return YES;
     if ([type integerValue] == 4) {
         NSString *pid = message[@"payload-id"];
         if (![pid isKindOfClass:[NSString class]] || !pid.length) return NO;
@@ -756,22 +797,23 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
         NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
         NSString *saved = [defs stringForKey:kHFSLastNonHermesUUIDKey];
         NSString *safeUUID = nil;
-        if (saved.length && !HFSIsHermesFaceUUID(saved) && HFSManifestHasUUID(kept, saved)) {
+        if (saved.length && !HFSIsHermesFaceUUID(saved) && HFSManifestHasUUID(kept, saved) && [HFSStyleForUUID(kept, saved) integerValue] != 44) {
             safeUUID = saved;
-        } else if (curSelected.length && !HFSIsHermesFaceUUID(curSelected) && HFSManifestHasUUID(kept, curSelected)) {
+        } else if (curSelected.length && !HFSIsHermesFaceUUID(curSelected) && HFSManifestHasUUID(kept, curSelected) && [HFSStyleForUUID(kept, curSelected) integerValue] != 44) {
             safeUUID = curSelected;
         } else {
             for (id entry in kept) {
                 if ([entry isKindOfClass:[NSDictionary class]] &&
                     [entry[@"uuid"] isKindOfClass:[NSString class]] &&
-                    !HFSIsHermesFaceUUID(entry[@"uuid"])) {
+                    !HFSIsHermesFaceUUID(entry[@"uuid"]) && [entry[@"style"] integerValue] != 44) {
                     safeUUID = entry[@"uuid"];
                     break;
                 }
             }
         }
         BOOL selectionChange = safeUUID.length && ![curSelected isEqualToString:safeUUID];
-        BOOL changed = removedUUIDs.count > 0 || selectionChange;
+        BOOL forceSelect = safeUUID.length > 0;
+        BOOL changed = removedUUIDs.count > 0 || selectionChange || forceSelect;
         if (!changed) {
             HFSLog(@"nothing to disable (removed=0 selected=%@)", curSelected);
             return @"There are no Hermès faces to remove from this iPhone. If your watch still shows one, choose another face in the Watch app.";
@@ -828,6 +870,16 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
             [problems addObject:@"no non-Hermès face found to select"];
         }
 
+        NSMutableArray<NSString *> *removeUUIDs = [removedUUIDs mutableCopy];
+        for (NSString *uuid in @[kHFSHermes2025UUID, kHFSHermes2026UUID]) {
+            if (![removeUUIDs containsObject:uuid]) [removeUUIDs addObject:uuid];
+        }
+        NSUInteger queuedRemove = 0;
+        for (NSString *uuid in removeUUIDs) {
+            [msgs addObject:@{@"message-type": @3, @"face-uuid": uuid}];
+            queuedRemove += 1;
+        }
+
         seq += 1;
         gHFSFacesDidChange = YES;
         NSString *seqStr = [NSString stringWithFormat:@"%ld", seq];
@@ -843,9 +895,9 @@ static NSString *HFSDisableAllHermesFacesImpl(void) {
         NSData *outData = [NSPropertyListSerialization dataWithPropertyList:msgs format:NSPropertyListXMLFormat_v1_0 options:0 error:nil];
         BOOL ow = HFSWriteFile(outgoingPath, outData);
         if (!ow) [problems addObject:@"outgoing queue write failed"];
-        HFSLog(@"removed=%lu droppedMsgs=%lu seq=%ld selected=%@ queuedSelect=%lu totalMsgs=%lu outgoingWrite=%d problems=%@",
+        HFSLog(@"removed=%lu droppedMsgs=%lu seq=%ld selected=%@ queuedSelect=%lu queuedRemove=%lu totalMsgs=%lu outgoingWrite=%d problems=%@",
                (unsigned long)removedUUIDs.count, (unsigned long)dropped, seq, safeUUID,
-               (unsigned long)queuedSelect, (unsigned long)msgs.count, ow, problems);
+               (unsigned long)queuedSelect, (unsigned long)queuedRemove, (unsigned long)msgs.count, ow, problems);
 
         if (problems.count) return @"Some changes may be incomplete. Open the Watch app to check My Faces. If your watch stops responding, choose another face from your iPhone.";
         return @"Your changes are ready to sync. Restart your iPhone, then open the Watch app with your Apple Watch nearby and unlocked. If a Hermès face still appears, choose another face in the Watch app.";

@@ -100,10 +100,10 @@ struct FaceSyncView: View {
             case .available(let report):
                 Label("Ready to Sync", systemImage: "checkmark.circle")
                     .font(.headline)
-                Text("You can add or remove Hermès faces from this iPhone. Faubourg Party (2025) will be selected when you add them.")
+                Text("You can add or remove Hermès faces from this iPhone. Adding them keeps your current watch face selected.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Text("Syncing is experimental. If a face freezes or the screen goes black, choose another face in the Watch app on your iPhone.")
+                Text("Syncing is experimental. Selecting an added Hermès face on a non-Hermès watch can repeatedly restart ClockFace; if the watch reloads or a face shows black, choose another face in the Watch app on your iPhone.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 diagnostics(report)
